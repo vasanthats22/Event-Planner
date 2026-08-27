@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <title>Event Planner · Navbar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', system-ui, sans-serif;
+        }
+
+        body {
+            padding-top: 110px;
+            background: #faf5fa;
+        }
+
+        /* ===== NAVBAR — Deep Velvet (#2d1a33) + Gold ===== */
+        .navbar {
+            background: #2d1a33;
+            box-shadow: 0 4px 24px rgba(45, 26, 51, 0.3);
+            border-bottom: 3px solid #c9a84c;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            width: 100%;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 110px;
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* ===== LOGO ===== */
+        .logo-section {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            cursor: pointer;
+            flex-shrink: 0;
+            gap: 10px;
+        }
+
+        .logo-section:hover {
+            opacity: 0.85;
+        }
+
+        .logo-img {
+            height: 65px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .logo-text {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #f5edf5;
+            white-space: nowrap;
+        }
+
+        /* ===== NAV LINKS (Anchor Tags) ===== */
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .nav-link {
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #c9b0d1;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            white-space: nowrap;
+            letter-spacing: 0.4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 4px;
+            text-decoration: none;
+        }
+
+        .nav-link i {
+            color: #b89ac9;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover {
+            color: #f5edf5;
+            border-bottom-color: #c9a84c;
+            transform: translateY(-2px);
+        }
+
+        .nav-link:hover i {
+            color: #dbbf7a;
+        }
+
+        /* ===== RIGHT ACTIONS ===== */
+        .right-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .action-link {
+            background: transparent;
+            border: 1.5px solid #5a3d68;
+            padding: 0.55rem 1.5rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #c9b0d1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .action-link i {
+            color: #b89ac9;
+            font-size: 1rem;
+        }
+
+        .action-link.login-link {
+            background: #c9a84c;
+            border: 1.5px solid #c9a84c;
+            color: #2d1a33;
+            font-weight: 700;
+        }
+
+        .action-link.login-link i {
+            color: #2d1a33;
+        }
+
+        .action-link:hover {
+            background: #5a3d68;
+            border-color: #8a6b9a;
+            color: #f5edf5;
+            transform: scale(1.04);
+        }
+
+        .action-link:hover i {
+            color: #dbbf7a;
+        }
+
+        .action-link.login-link:hover {
+            background: #dbbf7a;
+            border-color: #dbbf7a;
+            color: #2d1a33;
+        }
+
+        .action-link.login-link:hover i {
+            color: #2d1a33;
+        }
+
+        /* ===== HAMBURGER ===== */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 6px;
+            padding: 8px;
+            background: transparent;
+            border: none;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            width: 28px;
+            height: 2.5px;
+            background: #c9b0d1;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger:hover span {
+            background: #dbbf7a;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 8px);
+            background: #c9a84c;
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+            background: #c9a84c;
+        }
+
+        /* ===== MOBILE MENU ===== */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100vh;
+            background: #2d1a33;
+            z-index: 999;
+            transition: left 0.4s ease-in-out;
+            overflow-y: auto;
+            padding-top: 130px;
+            border-right: 4px solid #c9a84c;
+        }
+
+        .mobile-menu.active {
+            left: 0;
+        }
+
+        .mobile-nav-links {
+            display: flex;
+            flex-direction: column;
+            padding: 20px 30px;
+            gap: 10px;
+        }
+
+        .mobile-nav-link {
+            background: none;
+            border: none;
+            padding: 14px 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #c9b0d1;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: left;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid rgba(201, 176, 209, 0.08);
+            width: 100%;
+            text-decoration: none;
+        }
+
+        .mobile-nav-link i {
+            width: 32px;
+            color: #b89ac9;
+            font-size: 1.2rem;
+            transition: 0.2s;
+        }
+
+        .mobile-nav-link:hover {
+            color: #f5edf5;
+            transform: translateX(8px);
+        }
+
+        .mobile-nav-link:hover i {
+            color: #dbbf7a;
+        }
+
+        .mobile-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 24px 30px;
+            margin-top: 20px;
+            border-top: 1px solid rgba(201, 176, 209, 0.08);
+        }
+
+        .mobile-action-link {
+            background: transparent;
+            border: 1.5px solid #5a3d68;
+            padding: 14px 0;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #c9b0d1;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            text-decoration: none;
+        }
+
+        .mobile-action-link i {
+            color: #b89ac9;
+            font-size: 1.1rem;
+            transition: 0.2s;
+        }
+
+        .mobile-action-link.login-mobile {
+            background: #c9a84c;
+            border-color: #c9a84c;
+            color: #2d1a33;
+            font-weight: 700;
+        }
+
+        .mobile-action-link.login-mobile i {
+            color: #2d1a33;
+        }
+
+        .mobile-action-link:hover {
+            background: #5a3d68;
+            border-color: #8a6b9a;
+            color: #f5edf5;
+        }
+
+        .mobile-action-link:hover i {
+            color: #dbbf7a;
+        }
+
+        .mobile-action-link.login-mobile:hover {
+            background: #dbbf7a;
+            border-color: #dbbf7a;
+            color: #2d1a33;
+        }
+
+        .mobile-action-link.login-mobile:hover i {
+            color: #2d1a33;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            body {
+                padding-top: 95px;
+            }
+
+            .nav-container {
+                padding: 0 20px;
+                height: 95px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .right-actions {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .logo-img {
+                height: 75px;
+            }
+
+            .logo-text {
+                font-size: 1.5rem;
+            }
+
+            .mobile-menu {
+                padding-top: 110px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding-top: 85px;
+            }
+
+            .nav-container {
+                height: 85px;
+                padding: 0 16px;
+            }
+
+            .logo-img {
+                height: 70px;
+            }
+
+            .logo-text {
+                font-size: 1.2rem;
+            }
+
+            .mobile-nav-link {
+                font-size: 1rem;
+                padding: 12px 0;
+            }
+
+            .mobile-nav-link i {
+                font-size: 1rem;
+                width: 28px;
+            }
+
+            .mobile-action-link {
+                font-size: 1rem;
+                padding: 12px 0;
+            }
+
+            .mobile-menu {
+                padding-top: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== NAVBAR ====== -->
+    <nav class="navbar">
+        <div class="nav-container">
+
+            <!-- LOGO (left) → index.html -->
+            <a href="index.html" class="logo-section">
+                <img src="Stacklyy.webp" alt="Stackly Logo" class="logo-img" onerror="this.src='https://placehold.co/200x90/c9a84c/2d1a33?text=EventPlanner'">
+            </a>
+
+            <!-- 5 CENTER NAV LINKS (Anchor Tags) -->
+            <div class="nav-links">
+                <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+                <a href="events.html" class="nav-link"><i class="fas fa-calendar-day"></i> Events</a>
+                <a href="venues.html" class="nav-link"><i class="fas fa-map-pin"></i> Venues</a>
+                <a href="vendors.html" class="nav-link"><i class="fas fa-handshake"></i> Vendors</a>
+                <a href="contact.html" class="nav-link"><i class="fas fa-envelope"></i> Contact</a>
+            </div>
+
+            <!-- RIGHT: 2 links (Register + Login) -->
+            <div class="right-actions">
+                <a href="signup.html" class="action-link"><i class="fas fa-user-plus"></i> Register</a>
+                <a href="login.html" class="action-link login-link"><i class="fas fa-sign-in-alt"></i> Login</a>
+            </div>
+
+            <!-- HAMBURGER (mobile) -->
+            <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+        </div>
+    </nav>
+
+    <!-- ====== MOBILE MENU ====== -->
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="mobile-nav-links">
+            <a href="index.html" class="mobile-nav-link"><i class="fas fa-home"></i> Home</a>
+            <a href="events.html" class="mobile-nav-link"><i class="fas fa-calendar-day"></i> Events</a>
+            <a href="venues.html" class="mobile-nav-link"><i class="fas fa-map-pin"></i> Venues</a>
+            <a href="vendors.html" class="mobile-nav-link"><i class="fas fa-handshake"></i> Vendors</a>
+            <a href="contact.html" class="mobile-nav-link"><i class="fas fa-envelope"></i> Contact</a>
+        </div>
+
+        <div class="mobile-actions">
+            <a href="signup.html" class="mobile-action-link"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="login.html" class="mobile-action-link login-mobile"><i class="fas fa-sign-in-alt"></i> Login</a>
+        </div>
+    </div>
+
+    <!-- ====== JAVASCRIPT ====== -->
+    <script>
+        (function() {
+            // ===== MOBILE MENU TOGGLE =====
+            const hamburgerBtn = document.getElementById('hamburgerBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+
+            function toggleMobileMenu() {
+                if (hamburgerBtn) hamburgerBtn.classList.toggle('active');
+                if (mobileMenu) mobileMenu.classList.toggle('active');
+                document.body.style.overflow = mobileMenu && mobileMenu.classList.contains('active') ? 'hidden' : '';
+            }
+
+            function closeMobileMenu() {
+                if (hamburgerBtn) hamburgerBtn.classList.remove('active');
+                if (mobileMenu) mobileMenu.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            if (hamburgerBtn) {
+                hamburgerBtn.addEventListener('click', toggleMobileMenu);
+            }
+
+            // ===== CLOSE MENU ON LINK CLICK =====
+            document.querySelectorAll('.mobile-nav-link, .mobile-action-link').forEach(link => {
+                link.addEventListener('click', function() {
+                    closeMobileMenu();
+                });
+            });
+
+            // ===== CLOSE MENU ON OUTSIDE CLICK =====
+            document.addEventListener('click', function(e) {
+                if (mobileMenu && mobileMenu.classList.contains('active')) {
+                    if (!hamburgerBtn.contains(e.target) && !mobileMenu.contains(e.target)) {
+                        closeMobileMenu();
+                    }
+                }
+            });
+
+            // ===== CLOSE MENU ON RESIZE =====
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    closeMobileMenu();
+                }
+            });
+
+            // ===== CLOSE MENU ON ESC KEY =====
+            window.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeMobileMenu();
+                }
+            });
+
+            console.log('Event Planner Navbar loaded successfully! 💜✨');
+        })();
+    </script>
+
+</body>
+</html>

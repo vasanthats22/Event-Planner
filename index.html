@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Event Planner-Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', system-ui, sans-serif;
+            background: #f8f2f8;
+            color: #2d1a33;
+            line-height: 1.5;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            overflow-x: hidden;
+        }
+
+        /* ===== ANIMATION CLASSES ===== */
+        .anim-fade-up, .anim-fade-left, .anim-fade-right, .anim-zoom, .anim-slide-up, .anim-flip, .anim-bounce, .anim-rotate, .anim-skew, .anim-blur, .anim-pulse, .anim-stagger {
+            opacity: 0;
+            transition: all 0.9s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .anim-fade-up { transform: translateY(60px); }
+        .anim-fade-left { transform: translateX(-70px); }
+        .anim-fade-right { transform: translateX(70px); }
+        .anim-zoom { transform: scale(0.7); }
+        .anim-slide-up { transform: translateY(80px); }
+        .anim-flip { transform: rotateY(90deg); }
+        .anim-bounce { transform: scale(0.5); }
+        .anim-rotate { transform: rotate(-15deg) scale(0.8); }
+        .anim-skew { transform: skewX(-20deg) scale(0.8); }
+        .anim-blur { filter: blur(10px); transform: scale(0.9); }
+        .anim-pulse { transform: scale(0.8); }
+        .anim-stagger { transform: translateY(40px); }
+        
+        .visible {
+            opacity: 1;
+            transform: translateX(0) translateY(0) scale(1) rotateY(0deg) rotate(0deg) skewX(0deg);
+            filter: blur(0);
+        }
+
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+        .delay-4 { transition-delay: 0.4s; }
+        .delay-5 { transition-delay: 0.5s; }
+        .delay-6 { transition-delay: 0.6s; }
+        .delay-7 { transition-delay: 0.7s; }
+        .delay-8 { transition-delay: 0.8s; }
+
+        /* ===== COLOR VARIABLES ===== */
+        :root {
+            --primary: #c9a84c;
+            --primary-dark: #b8923a;
+            --primary-light: #dbbf7a;
+            --dark-bg: #2d1a33;
+            --dark-secondary: #4a2d5a;
+            --light-bg: #f8f2f8;
+            --card-bg: #ffffff;
+            --text-dark: #2d1a33;
+            --text-light: #f5edf5;
+            --text-muted: #c9b0d1;
+            --border-color: #5a3d68;
+            --shadow: rgba(45, 26, 51, 0.15);
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--dark-bg);
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(201, 168, 76, 0.3);
+        }
+
+        .btn-outline {
+            display: inline-block;
+            background: transparent;
+            color: var(--dark-bg);
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .btn-outline:hover {
+            background: var(--border-color);
+            color: var(--text-light);
+            transform: translateY(-3px);
+        }
+
+        .btn-start {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--dark-bg);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-start:hover {
+            background: var(--primary-light);
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(201, 168, 76, 0.3);
+        }
+
+        .btn-secondary {
+            display: inline-block;
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 12px 32px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: var(--dark-bg);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(201, 168, 76, 0.2);
+        }
+
+        .highlight {
+            color: var(--primary);
+        }
+
+        .section-title {
+            font-size: 40px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 16px;
+            color: var(--text-dark);
+            letter-spacing: -1px;
+        }
+
+        .section-title .highlight {
+            color: var(--primary);
+        }
+
+        .section-badge {
+            background: rgba(201, 168, 76, 0.12);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 60px;
+            margin-bottom: 16px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #7a5a8a;
+            max-width: 600px;
+            margin: -10px auto 40px;
+            line-height: 1.6;
+        }
+
+        .text-center { text-align: center; }
+
+        #header-placeholder {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        #footer-placeholder {
+            margin-top: 40px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 1: HERO - FULL SCREEN WITH BACKGROUND VIDEO */
+        /* ============================================================ */
+        .hero-main {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            padding: 40px 0;
+        }
+
+        .hero-main .hero-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-main .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(45, 26, 51, 0.85) 0%, rgba(45, 26, 51, 0.4) 100%);
+            z-index: 1;
+        }
+
+        .hero-main .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .hero-main .hero-content .gold-badge {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--dark-bg);
+            padding: 8px 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .hero-main .hero-content h1 {
+            font-size: 5rem;
+            font-weight: 900;
+            color: var(--text-light);
+            line-height: 1.05;
+            letter-spacing: -3px;
+            margin-bottom: 20px;
+        }
+
+        .hero-main .hero-content h1 .gold {
+            color: var(--primary);
+            position: relative;
+        }
+
+        .hero-main .hero-content h1 .gold::after {
+            content: '';
+            position: absolute;
+            bottom: 8px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(201, 168, 76, 0.3);
+            border-radius: 4px;
+        }
+
+        .hero-main .hero-content p {
+            font-size: 1.2rem;
+            color: rgba(245, 237, 245, 0.7);
+            max-width: 650px;
+            margin: 0 auto 32px;
+            line-height: 1.8;
+        }
+
+        .hero-main .hero-content .actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .hero-main .hero-content .actions .btn-outline {
+            color: var(--text-light);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .hero-main .hero-content .actions .btn-outline:hover {
+            border-color: var(--primary);
+            background: rgba(201, 168, 76, 0.1);
+        }
+
+        /* ============================================================ */
+        /* SECTION 2: TRUST BADGES - ANIMATED MARQUEE */
+        /* ============================================================ */
+        .trust-strip {
+            padding: 25px 0;
+            background: var(--primary);
+            overflow: hidden;
+        }
+
+        .trust-track {
+            display: flex;
+            gap: 50px;
+            animation: scrollTrust 25s linear infinite;
+            width: max-content;
+        }
+
+        .trust-track:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes scrollTrust {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .trust-track .item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--dark-bg);
+            font-weight: 700;
+            font-size: 1rem;
+            white-space: nowrap;
+            letter-spacing: 1px;
+        }
+
+        .trust-track .item i {
+            font-size: 1.2rem;
+            opacity: 0.5;
+        }
+
+        /* ============================================================ */
+        /* SECTION 3: BANNER STRIP - VERTICAL DIVIDERS */
+        /* ============================================================ */
+        .banner-strip {
+            padding: 50px 0;
+            background: var(--card-bg);
+        }
+
+        .banner-strip-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0;
+            border: 1px solid #e8e0e8;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .banner-strip-item {
+            padding: 30px 20px;
+            text-align: center;
+            border-right: 1px solid #e8e0e8;
+            transition: 0.3s;
+            background: var(--card-bg);
+        }
+
+        .banner-strip-item:last-child {
+            border-right: none;
+        }
+
+        .banner-strip-item:hover {
+            background: var(--light-bg);
+        }
+
+        .banner-strip-item .icon {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .banner-strip-item h4 {
+            font-size: 1rem;
+            color: var(--dark-bg);
+        }
+
+        .banner-strip-item p {
+            font-size: 0.8rem;
+            opacity: 0.5;
+            color: var(--dark-bg);
+        }
+
+        /* ============================================================ */
+        /* SECTION 4: SPLIT SCREEN - IMAGE & CONTENT */
+        /* ============================================================ */
+        .split-screen {
+            padding: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 500px;
+            background: var(--light-bg);
+        }
+
+        .split-image {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .split-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .split-image:hover img {
+            transform: scale(1.03);
+        }
+
+        .split-image .floating-tag {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(45, 26, 51, 0.8);
+            color: var(--text-light);
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .split-content {
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .split-content .badge {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+        }
+
+        .split-content h2 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            color: var(--dark-bg);
+        }
+
+        .split-content p {
+            opacity: 0.7;
+            line-height: 1.8;
+            margin-bottom: 24px;
+            color: var(--dark-bg);
+        }
+
+        /* ============================================================ */
+        /* SECTION 5: SERVICE ACCORDION - VERTICAL TABS */
+        /* ============================================================ */
+        .service-accordion {
+            padding: 80px 0;
+            background: var(--card-bg);
+        }
+
+        .accordion-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .accordion-left h2 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.1;
+            color: var(--dark-bg);
+        }
+
+        .accordion-left p {
+            opacity: 0.7;
+            color: var(--dark-bg);
+            margin: 16px 0 24px;
+            line-height: 1.7;
+        }
+
+        .accordion-right .accordion-item {
+            border-bottom: 2px solid #e8e0e8;
+            padding: 18px 0;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .accordion-right .accordion-item:hover {
+            border-bottom-color: var(--primary);
+        }
+
+        .accordion-right .accordion-item .q {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--dark-bg);
+        }
+
+        .accordion-right .accordion-item .q i {
+            color: var(--primary);
+            transition: 0.3s;
+        }
+
+        .accordion-right .accordion-item.active .q i {
+            transform: rotate(180deg);
+        }
+
+        .accordion-right .accordion-item .a {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.3s;
+            color: var(--dark-bg);
+            opacity: 0.7;
+            line-height: 1.7;
+        }
+
+        .accordion-right .accordion-item.active .a {
+            max-height: 150px;
+            padding-top: 14px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 6: PORTFOLIO MASONRY */
+        /* ============================================================ */
+        .portfolio-masonry {
+            padding: 80px 0;
+            background: var(--light-bg);
+        }
+
+        .masonry-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .masonry-grid .item {
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 30px var(--shadow);
+            height: 280px;
+            cursor: pointer;
+        }
+
+        .masonry-grid .item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .masonry-grid .item:hover img {
+            transform: scale(1.06);
+        }
+
+        .masonry-grid .item .overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 24px;
+            background: linear-gradient(transparent, rgba(45, 26, 51, 0.9));
+            color: var(--text-light);
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s;
+        }
+
+        .masonry-grid .item:hover .overlay {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .masonry-grid .item .overlay h4 {
+            font-size: 1.1rem;
+        }
+
+        .masonry-grid .item .overlay p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .masonry-grid .item:first-child {
+            grid-row: span 2;
+            height: 580px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 7: VIDEO SHOWREEL */
+        /* ============================================================ */
+        .video-showreel {
+            padding: 80px 0;
+            background: var(--dark-bg);
+        }
+
+        .video-showreel .section-title {
+            color: var(--text-light);
+        }
+
+        .video-showreel .section-badge {
+            background: rgba(201, 168, 76, 0.12);
+            color: var(--primary);
+        }
+
+        .video-showreel .section-subtitle {
+            color: var(--text-muted);
+        }
+
+        .showreel-wrap {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6);
+            margin-top: 24px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .showreel-wrap video {
+            width: 100%;
+            display: block;
+            background: #000;
+            max-height: 450px;
+            object-fit: cover;
+        }
+
+        .showreel-wrap .play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90px;
+            height: 90px;
+            background: rgba(201, 168, 76, 0.92);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: var(--dark-bg);
+            cursor: pointer;
+            border: 4px solid var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .showreel-wrap .play-btn:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            background: var(--primary-light);
+        }
+
+        /* ============================================================ */
+        /* SECTION 8: TESTIMONIALS - CAROUSEL STYLE */
+        /* ============================================================ */
+        .testimonials-carousel {
+            padding: 80px 0;
+            background: var(--card-bg);
+        }
+
+        .carousel-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .carousel-card {
+            padding: 32px 24px;
+            border-radius: 16px;
+            background: var(--light-bg);
+            transition: all 0.4s;
+            box-shadow: 0 4px 12px var(--shadow);
+            border-top: 4px solid transparent;
+            text-align: center;
+        }
+
+        .carousel-card:hover {
+            border-top-color: var(--primary);
+            transform: translateY(-8px);
+            box-shadow: 0 16px 40px var(--shadow);
+        }
+
+        .carousel-card .stars {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .carousel-card blockquote {
+            font-style: italic;
+            font-size: 0.95rem;
+            opacity: 0.8;
+            line-height: 1.7;
+            color: var(--dark-bg);
+        }
+
+        .carousel-card .author {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .carousel-card .author .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--primary);
+        }
+
+        .carousel-card .author .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .carousel-card .author .name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--dark-bg);
+        }
+
+        .carousel-card .author .role {
+            font-size: 0.7rem;
+            opacity: 0.5;
+            color: var(--dark-bg);
+        }
+
+        /* ============================================================ */
+        /* SECTION 9: STATS - CIRCULAR METERS */
+        /* ============================================================ */
+        .stats-circular {
+            padding: 80px 0;
+            background: var(--dark-bg);
+        }
+
+        .stats-circular .section-title {
+            color: var(--text-light);
+        }
+
+        .stats-circular .section-subtitle {
+            color: var(--text-muted);
+        }
+
+        .circular-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .circular-item {
+            text-align: center;
+            padding: 20px;
+            cursor: default;
+        }
+
+        .circular-item .circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 4px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            flex-direction: column;
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .circular-item .circle::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-top-color: var(--primary);
+            border-right-color: var(--primary);
+            opacity: 0.5;
+            transition: 0.5s;
+        }
+
+        .circular-item:hover .circle::before {
+            opacity: 1;
+            transform: rotate(180deg);
+        }
+
+        .circular-item:hover .circle {
+            transform: scale(1.06);
+        }
+
+        .circular-item .circle .number {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .circular-item .circle .suffix {
+            font-size: 0.8rem;
+            color: var(--primary);
+        }
+
+        .circular-item .label {
+            color: rgba(245, 237, 245, 0.6);
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 10: TIMELINE - VERTICAL STEPS */
+        /* ============================================================ */
+        .timeline-section {
+            padding: 80px 0;
+            background: var(--light-bg);
+        }
+
+        .timeline-vertical {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .timeline-vertical::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--primary);
+            transform: translateX(-50%);
+        }
+
+        .timeline-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .timeline-step:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        .timeline-step:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-step .step-content {
+            width: 45%;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .timeline-step .step-number {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: var(--dark-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 800;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .timeline-step .step-content h4 {
+            font-size: 1.1rem;
+            color: var(--dark-bg);
+        }
+
+        .timeline-step .step-content p {
+            font-size: 0.85rem;
+            opacity: 0.65;
+            color: var(--dark-bg);
+            margin-top: 4px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 11: PARTNERS - GRID WITH DIVIDERS */
+        /* ============================================================ */
+        .partners-divider {
+            padding: 60px 0;
+            background: var(--card-bg);
+        }
+
+        .partners-divider-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0;
+        }
+
+        .partners-divider-item {
+            text-align: center;
+            padding: 20px;
+            border-right: 1px solid #e8e0e8;
+            transition: 0.3s;
+        }
+
+        .partners-divider-item:last-child {
+            border-right: none;
+        }
+
+        .partners-divider-item:hover {
+            background: var(--light-bg);
+        }
+
+        .partners-divider-item .icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            opacity: 0.5;
+            transition: 0.3s;
+        }
+
+        .partners-divider-item:hover .icon {
+            opacity: 1;
+            color: var(--primary-light);
+        }
+
+        .partners-divider-item p {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            opacity: 0.5;
+            margin-top: 4px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 12: BLOG - HORIZONTAL SCROLL CARDS */
+        /* ============================================================ */
+        .blog-horizontal {
+            padding: 80px 0;
+            background: var(--light-bg);
+        }
+
+        .blog-h-scroll {
+            display: flex;
+            gap: 24px;
+            overflow-x: auto;
+            padding: 20px 4px 30px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .blog-h-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .blog-h-scroll::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .blog-h-scroll::-webkit-scrollbar-track {
+            background: rgba(45, 26, 51, 0.06);
+            border-radius: 10px;
+        }
+
+        .blog-h-item {
+            min-width: 320px;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px var(--shadow);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .blog-h-item:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 12px 36px var(--shadow);
+        }
+
+        .blog-h-item .img-wrap {
+            height: 180px;
+            overflow: hidden;
+        }
+
+        .blog-h-item .img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .blog-h-item:hover .img-wrap img {
+            transform: scale(1.06);
+        }
+
+        .blog-h-item .info {
+            padding: 16px 18px 20px;
+        }
+
+        .blog-h-item .info .tag {
+            font-size: 0.6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--primary);
+            background: rgba(201, 168, 76, 0.08);
+            padding: 3px 12px;
+            border-radius: 60px;
+            display: inline-block;
+        }
+
+        .blog-h-item .info h4 {
+            font-size: 1rem;
+            margin-top: 6px;
+            color: var(--dark-bg);
+        }
+
+        .blog-h-item .info p {
+            font-size: 0.8rem;
+            opacity: 0.65;
+            color: var(--dark-bg);
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        /* ============================================================ */
+        /* SECTION 13: CTA - SPLIT BANNER */
+        /* ============================================================ */
+        .cta-split {
+            padding: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 350px;
+            background: var(--dark-bg);
+        }
+
+        .cta-split-left {
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .cta-split-left .badge {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .cta-split-left h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-light);
+            line-height: 1.1;
+            margin-bottom: 10px;
+        }
+
+        .cta-split-left p {
+            color: rgba(245, 237, 245, 0.6);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .cta-split-right {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-split-right img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .cta-split-right:hover img {
+            transform: scale(1.03);
+        }
+
+        /* ============================================================ */
+        /* SECTION 14: FEATURED EVENTS - ZIG-ZAG LAYOUT */
+        /* ============================================================ */
+        .events-zigzag {
+            padding: 80px 0;
+            background: var(--card-bg);
+        }
+
+        .zigzag-container {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .zigzag-item {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+            padding: 24px;
+            background: var(--light-bg);
+            border-radius: 20px;
+            box-shadow: 0 4px 16px var(--shadow);
+            transition: 0.3s;
+        }
+
+        .zigzag-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 12px 40px var(--shadow);
+        }
+
+        .zigzag-item.reverse {
+            flex-direction: row-reverse;
+        }
+
+        .zigzag-item .event-img {
+            width: 200px;
+            height: 150px;
+            border-radius: 16px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .zigzag-item .event-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .zigzag-item:hover .event-img img {
+            transform: scale(1.06);
+        }
+
+        .zigzag-item .event-info .date {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .zigzag-item .event-info h4 {
+            font-size: 1.2rem;
+            color: var(--dark-bg);
+            margin: 4px 0;
+        }
+
+        .zigzag-item .event-info p {
+            font-size: 0.85rem;
+            opacity: 0.65;
+            color: var(--dark-bg);
+        }
+
+        /* ============================================================ */
+        /* SECTION 15: NEWSLETTER - SPLIT LAYOUT */
+        /* ============================================================ */
+        .newsletter-split {
+            padding: 80px 0;
+            background: var(--light-bg);
+        }
+
+        .newsletter-split-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .newsletter-split-left h2 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            line-height: 1.1;
+            color: var(--dark-bg);
+        }
+
+        .newsletter-split-left p {
+            opacity: 0.7;
+            color: var(--dark-bg);
+            margin: 12px 0 20px;
+            line-height: 1.7;
+        }
+
+        .newsletter-split-right form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .newsletter-split-right input {
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 2px solid #e8e0e8;
+            font-size: 1rem;
+            background: var(--card-bg);
+            color: var(--dark-bg);
+        }
+
+        .newsletter-split-right input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .newsletter-split-right input.error {
+            border-color: #ff4444;
+        }
+
+        .newsletter-split-right .error-message {
+            color: #ff4444;
+            font-size: 12px;
+            margin-top: 2px;
+            display: none;
+        }
+
+        .newsletter-split-right .error-message.show {
+            display: block;
+        }
+
+        /* ============================================================ */
+        /* RESPONSIVE */
+        /* ============================================================ */
+        @media (max-width: 1024px) {
+            .banner-strip-grid,
+            .masonry-grid,
+            .carousel-grid,
+            .circular-grid,
+            .partners-divider-grid,
+            .newsletter-split-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .split-screen {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+            .split-image {
+                height: 350px;
+            }
+            .split-content {
+                padding: 40px 30px;
+            }
+            .accordion-grid {
+                grid-template-columns: 1fr;
+            }
+            .masonry-grid .item:first-child {
+                grid-row: span 1;
+                height: 280px;
+            }
+            .cta-split {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+            .cta-split-right {
+                height: 250px;
+            }
+            .zigzag-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            .zigzag-item.reverse {
+                flex-direction: column;
+            }
+            .zigzag-item .event-img {
+                width: 100%;
+                height: 180px;
+            }
+            .timeline-step .step-content {
+                width: 38%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .hero-main .hero-content h1 {
+                font-size: 3rem;
+            }
+
+            .hero-main .hero-content p {
+                font-size: 1rem;
+            }
+
+            .section-title {
+                font-size: 30px;
+            }
+
+            .banner-strip-grid,
+            .masonry-grid,
+            .carousel-grid,
+            .circular-grid,
+            .partners-divider-grid,
+            .newsletter-split-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .banner-strip-item {
+                border-right: none;
+                border-bottom: 1px solid #e8e0e8;
+            }
+
+            .banner-strip-item:last-child {
+                border-bottom: none;
+            }
+
+            .partners-divider-item {
+                border-right: none;
+                border-bottom: 1px solid #e8e0e8;
+            }
+
+            .partners-divider-item:last-child {
+                border-bottom: none;
+            }
+
+            .circular-item .circle {
+                width: 100px;
+                height: 100px;
+            }
+
+            .circular-item .circle .number {
+                font-size: 1.8rem;
+            }
+
+            .split-content h2 {
+                font-size: 2.2rem;
+            }
+
+            .accordion-left h2 {
+                font-size: 2.2rem;
+            }
+
+            .cta-split-left h2 {
+                font-size: 2rem;
+            }
+
+            .hero-main .hero-content .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .hero-main .hero-content .actions .btn-start,
+            .hero-main .hero-content .actions .btn-outline {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .showreel-wrap .play-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.4rem;
+            }
+
+            .showreel-wrap video {
+                max-height: 280px;
+            }
+
+            .timeline-vertical::before {
+                left: 20px;
+            }
+
+            .timeline-step {
+                flex-direction: row !important;
+                padding-left: 50px;
+            }
+
+            .timeline-step .step-number {
+                left: 20px;
+                transform: translateX(-50%);
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .timeline-step .step-content {
+                width: 100%;
+            }
+
+            .zigzag-item .event-img {
+                height: 160px;
+            }
+
+            .newsletter-split-right .btn-start {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .blog-h-item {
+                min-width: 260px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-main .hero-content h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero-main .hero-content .gold-badge {
+                font-size: 0.65rem;
+                padding: 6px 16px;
+            }
+
+            .section-title {
+                font-size: 26px;
+            }
+
+            .masonry-grid .item {
+                height: 220px;
+            }
+
+            .showreel-wrap video {
+                max-height: 200px;
+            }
+
+            .showreel-wrap .play-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .split-content {
+                padding: 30px 20px;
+            }
+
+            .split-content h2 {
+                font-size: 1.8rem;
+            }
+
+            .cta-split-left {
+                padding: 30px 20px;
+            }
+
+            .cta-split-left h2 {
+                font-size: 1.6rem;
+            }
+
+            .carousel-card {
+                padding: 24px 18px;
+            }
+
+            .blog-h-item {
+                min-width: 220px;
+            }
+
+            .zigzag-item {
+                padding: 16px;
+            }
+
+            .zigzag-item .event-img {
+                height: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER PLACEHOLDER ===== -->
+    <div id="header-placeholder"></div>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 1: HERO - FULL SCREEN WITH BACKGROUND VIDEO -->
+    <!-- ============================================================ -->
+    <section class="hero-main">
+        <video class="hero-video" autoplay muted loop playsinline>
+            <source src="epv1.mp4" type="video/mp4">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="gold-badge anim-fade-up delay-1">✦ Since 2012</div>
+            <h1 class="anim-fade-up delay-2">Where <span class="gold">Moments</span> <br>Become <span class="gold">Alchemy</span></h1>
+            <p class="anim-fade-up delay-3">We don't just plan events. We weave emotions into spaces, turning gatherings into stories that linger.</p>
+            <div class="actions anim-fade-up delay-4">
+                <a href="404.html" class="btn-start"><i class="fas fa-calendar-check"></i> Start Your Journey</a>
+                <a href="404.html" class="btn-outline"><i class="fas fa-book-open"></i> Our Story</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: TRUST BADGES - ANIMATED MARQUEE -->
+    <!-- ============================================================ -->
+    <section class="trust-strip">
+        <div class="trust-track">
+            <span class="item"><i class="fas fa-star"></i> 500+ Events <i class="fas fa-star"></i> 4.9★ Rating <i class="fas fa-star"></i> 14 Years Excellence <i class="fas fa-star"></i> 35+ Team Members <i class="fas fa-star"></i> 12 Countries <i class="fas fa-star"></i> 1000+ Happy Clients</span>
+            <span class="item"><i class="fas fa-star"></i> 500+ Events <i class="fas fa-star"></i> 4.9★ Rating <i class="fas fa-star"></i> 14 Years Excellence <i class="fas fa-star"></i> 35+ Team Members <i class="fas fa-star"></i> 12 Countries <i class="fas fa-star"></i> 1000+ Happy Clients</span>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: BANNER STRIP - VERTICAL DIVIDERS -->
+    <!-- ============================================================ -->
+    <section class="banner-strip" id="services">
+        <div class="container">
+            <div class="banner-strip-grid">
+                <div class="banner-strip-item anim-fade-up delay-1">
+                    <div class="icon"><i class="fas fa-ring"></i></div>
+                    <h4>Wedding Alchemy</h4>
+                    <p>Love stories told through design</p>
+                </div>
+                <div class="banner-strip-item anim-fade-up delay-2">
+                    <div class="icon"><i class="fas fa-building"></i></div>
+                    <h4>Corporate Rituals</h4>
+                    <p>Inspiring conferences & galas</p>
+                </div>
+                <div class="banner-strip-item anim-fade-up delay-3">
+                    <div class="icon"><i class="fas fa-paint-brush"></i></div>
+                    <h4>Scenic Design</h4>
+                    <p>Environments that captivate</p>
+                </div>
+                <div class="banner-strip-item anim-fade-up delay-4">
+                    <div class="icon"><i class="fas fa-utensils"></i></div>
+                    <h4>Culinary Poetry</h4>
+                    <p>Menus that tell stories</p>
+                </div>
+            </div>
+            <div class="text-center" style="margin-top:30px;">
+                <a href="404.html" class="btn-secondary">Explore All Services →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: SPLIT SCREEN - IMAGE & CONTENT -->
+    <!-- ============================================================ -->
+    <section class="split-screen" id="about">
+        <div class="split-image anim-fade-left">
+            <img src="ep1.webp" alt="About">
+            <div class="floating-tag"><i class="fas fa-crown"></i> Since 2012</div>
+        </div>
+        <div class="split-content anim-fade-right">
+            <span class="badge">✦ Our Story</span>
+            <h2>Crafting <span class="highlight">Unforgettable</span> Experiences</h2>
+            <p>Since 2012, we've been weaving emotion into every event. Over 500 stories told across 12 countries. Each one unique, intimate, and unforgettable.</p>
+            <a href="404.html" class="btn-start"><i class="fas fa-arrow-right"></i> Learn More</a>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: SERVICE ACCORDION - VERTICAL TABS -->
+    <!-- ============================================================ -->
+    <section class="service-accordion">
+        <div class="container">
+            <div class="accordion-grid">
+                <div class="accordion-left anim-fade-left">
+                    <span class="section-badge">Our Process</span>
+                    <h2>How We <span class="highlight">Create</span> Magic</h2>
+                    <p>Every event is a journey. Here's how we bring your vision to life, step by step.</p>
+                    <a href="404.html" class="btn-start"><i class="fas fa-arrow-right"></i> Learn More</a>
+                </div>
+                <div class="accordion-right anim-fade-right">
+                    <div class="accordion-item active" onclick="toggleAccordion(this)">
+                        <div class="q"><span>1. Discovery & Consultation</span><i class="fas fa-chevron-down"></i></div>
+                        <div class="a">We listen deeply to understand your vision, needs, and expectations.</div>
+                    </div>
+                    <div class="accordion-item" onclick="toggleAccordion(this)">
+                        <div class="q"><span>2. Creative Design & Planning</span><i class="fas fa-chevron-down"></i></div>
+                        <div class="a">Our team crafts a unique concept with every detail thoughtfully considered.</div>
+                    </div>
+                    <div class="accordion-item" onclick="toggleAccordion(this)">
+                        <div class="q"><span>3. Flawless Execution</span><i class="fas fa-chevron-down"></i></div>
+                        <div class="a">We bring your event to life with precision and care.</div>
+                    </div>
+                    <div class="accordion-item" onclick="toggleAccordion(this)">
+                        <div class="q"><span>4. Magical Experience</span><i class="fas fa-chevron-down"></i></div>
+                        <div class="a">You enjoy your event while we handle everything behind the scenes.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: PORTFOLIO MASONRY -->
+    <!-- ============================================================ -->
+    <section class="portfolio-masonry">
+        <div class="container">
+            <span class="section-badge anim-fade-up">Our Work</span>
+            <h2 class="section-title anim-fade-up delay-1">Featured <span class="highlight">Portfolio</span></h2>
+            <p class="section-subtitle anim-fade-up delay-2">A glimpse into our most extraordinary creations.</p>
+            <div class="masonry-grid">
+                <div class="item anim-fade-up delay-1">
+                    <img src="ep2.webp" alt="Wedding">
+                    <div class="overlay"><h4>Ethereal Garden Wedding</h4><p>Tuscany, Italy</p></div>
+                </div>
+                <div class="item anim-fade-up delay-2">
+                    <img src="ep3.webp" alt="Gala">
+                    <div class="overlay"><h4>Midnight Masquerade Gala</h4><p>Paris, France</p></div>
+                </div>
+                <div class="item anim-fade-up delay-3">
+                    <img src="ep4.webp" alt="Conference">
+                    <div class="overlay"><h4>Innovation Summit 2026</h4><p>Singapore</p></div>
+                </div>
+                <div class="item anim-fade-up delay-4">
+                    <img src="ep5.webp" alt="Festival">
+                    <div class="overlay"><h4>Summer Music Festival</h4><p>Ibiza, Spain</p></div>
+                </div>
+            </div>
+            <div class="text-center" style="margin-top:40px;">
+                <a href="404.html" class="btn-secondary">View Full Portfolio →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: VIDEO SHOWREEL -->
+    <!-- ============================================================ -->
+    <section class="video-showreel">
+        <div class="container">
+            <div class="text-center anim-fade-up">
+                <span class="section-badge"><i class="fas fa-video"></i> Watch</span>
+                <h2 class="section-title">The <span class="highlight">Reel</span> of Dreams</h2>
+                <p class="section-subtitle">See the magic behind our events — from concept to execution.</p>
+            </div>
+            <div class="showreel-wrap anim-zoom">
+                <video id="mainVideo" poster="ep6.webp">
+                    <source src="epv2.mp4" type="video/mp4">
+                </video>
+                <div class="play-btn" id="videoPlayBtn"><i class="fas fa-play"></i></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 8: TESTIMONIALS - CAROUSEL STYLE -->
+    <!-- ============================================================ -->
+    <section class="testimonials-carousel">
+        <div class="container">
+            <span class="section-badge anim-fade-up">Testimonials</span>
+            <h2 class="section-title anim-fade-up delay-1">What <span class="highlight">Clients</span> Say</h2>
+            <p class="section-subtitle anim-fade-up delay-2">Real stories from real people who experienced our events.</p>
+            <div class="carousel-grid">
+                <div class="carousel-card anim-fade-left delay-1">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <blockquote>"They didn't just plan our wedding — they composed a symphony of emotion."</blockquote>
+                    <div class="author">
+                        <div class="avatar"><img src="ep7.webp" alt=""></div>
+                        <div><div class="name">Sophia & James</div><div class="role">Wedding</div></div>
+                    </div>
+                </div>
+                <div class="carousel-card anim-zoom delay-2">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <blockquote>"Our corporate gala became the benchmark for excellence in our industry."</blockquote>
+                    <div class="author">
+                        <div class="avatar"><img src="ep8.webp" alt=""></div>
+                        <div><div class="name">Michael Chen</div><div class="role">Corporate</div></div>
+                    </div>
+                </div>
+                <div class="carousel-card anim-fade-right delay-3">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <blockquote>"Every detail was a love letter to our guests. Absolutely magical."</blockquote>
+                    <div class="author">
+                        <div class="avatar"><img src="ep9.webp" alt=""></div>
+                        <div><div class="name">Emma & David</div><div class="role">Private</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 9: STATS - CIRCULAR METERS -->
+    <!-- ============================================================ -->
+    <section class="stats-circular">
+        <div class="container">
+            <h2 class="section-title anim-fade-up">Our <span class="highlight">Impact</span></h2>
+            <p class="section-subtitle anim-fade-up delay-1">Numbers that reflect our commitment to excellence.</p>
+            <div class="circular-grid">
+                <div class="circular-item anim-fade-up delay-1">
+                    <div class="circle">
+                        <span class="number" id="stat1">0</span>
+                        <span class="suffix">+</span>
+                    </div>
+                    <div class="label">Events Produced</div>
+                </div>
+                <div class="circular-item anim-fade-up delay-2">
+                    <div class="circle">
+                        <span class="number" id="stat2">0</span>
+                        <span class="suffix">★</span>
+                    </div>
+                    <div class="label">Average Rating</div>
+                </div>
+                <div class="circular-item anim-fade-up delay-3">
+                    <div class="circle">
+                        <span class="number" id="stat3">0</span>
+                    </div>
+                    <div class="label">Years of Excellence</div>
+                </div>
+                <div class="circular-item anim-fade-up delay-4">
+                    <div class="circle">
+                        <span class="number" id="stat4">0</span>
+                        <span class="suffix">+</span>
+                    </div>
+                    <div class="label">Creative Team</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 10: TIMELINE - VERTICAL STEPS -->
+    <!-- ============================================================ -->
+    <section class="timeline-section">
+        <div class="container">
+            <span class="section-badge anim-fade-up">How It Works</span>
+            <h2 class="section-title anim-fade-up delay-1">Your <span class="highlight">Journey</span> With Us</h2>
+            <p class="section-subtitle anim-fade-up delay-2">Four simple steps to your dream event.</p>
+            <div class="timeline-vertical">
+                <div class="timeline-step anim-fade-up delay-1">
+                    <div class="step-number">1</div>
+                    <div class="step-content"><h4>Consultation</h4><p>We listen to your vision and understand your needs.</p></div>
+                </div>
+                <div class="timeline-step anim-fade-up delay-2">
+                    <div class="step-number">2</div>
+                    <div class="step-content"><h4>Creative Design</h4><p>We craft a unique concept tailored to your story.</p></div>
+                </div>
+                <div class="timeline-step anim-fade-up delay-3">
+                    <div class="step-number">3</div>
+                    <div class="step-content"><h4>Flawless Execution</h4><p>Our team brings every detail to life.</p></div>
+                </div>
+                <div class="timeline-step anim-fade-up delay-4">
+                    <div class="step-number">4</div>
+                    <div class="step-content"><h4>Magical Experience</h4><p>You enjoy your event while we handle everything.</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 11: PARTNERS - GRID WITH DIVIDERS -->
+    <!-- ============================================================ -->
+    <section class="partners-divider">
+        <div class="container">
+            <span class="section-badge anim-fade-up">Trusted By</span>
+            <h2 class="section-title anim-fade-up delay-1">Our <span class="highlight">Partners</span></h2>
+            <p class="section-subtitle anim-fade-up delay-2">Brands that trust our event expertise.</p>
+            <div class="partners-divider-grid">
+                <div class="partners-divider-item anim-fade-up delay-1">
+                    <div class="icon"><i class="fas fa-crown"></i></div>
+                    <p>Luxe Co</p>
+                </div>
+                <div class="partners-divider-item anim-fade-up delay-2">
+                    <div class="icon"><i class="fas fa-globe"></i></div>
+                    <p>Global Corp</p>
+                </div>
+                <div class="partners-divider-item anim-fade-up delay-3">
+                    <div class="icon"><i class="fas fa-building"></i></div>
+                    <p>Summit Group</p>
+                </div>
+                <div class="partners-divider-item anim-fade-up delay-4">
+                    <div class="icon"><i class="fas fa-star"></i></div>
+                    <p>Elite Events</p>
+                </div>
+                <div class="partners-divider-item anim-fade-up delay-2">
+                    <div class="icon"><i class="fas fa-trophy"></i></div>
+                    <p>Premier Inc</p>
+                </div>
+                <div class="partners-divider-item anim-fade-up delay-3">
+                    <div class="icon"><i class="fas fa-leaf"></i></div>
+                    <p>Green Planet</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 12: BLOG - HORIZONTAL SCROLL CARDS -->
+    <!-- ============================================================ -->
+    <section class="blog-horizontal">
+        <div class="container">
+            <span class="section-badge anim-fade-up">Insights</span>
+            <h2 class="section-title anim-fade-up delay-1">Latest <span class="highlight">Stories</span></h2>
+            <p class="section-subtitle anim-fade-up delay-2">Insights and inspiration from the world of event planning.</p>
+            <div class="blog-h-scroll anim-fade-up">
+                <div class="blog-h-item">
+                    <div class="img-wrap"><img src="ep10.webp" alt="Blog"></div>
+                    <div class="info">
+                        <span class="tag">Wedding</span>
+                        <h4>10 Trends for 2026 Weddings</h4>
+                        <p>Discover the latest trends shaping the future of wedding celebrations.</p>
+                        <a href="404.html" class="btn-outline" style="margin-top:10px;display:inline-block;font-size:0.75rem;padding:6px 16px;">Read More</a>
+                    </div>
+                </div>
+                <div class="blog-h-item">
+                    <div class="img-wrap"><img src="ep1.webp" alt="Blog"></div>
+                    <div class="info">
+                        <span class="tag">Corporate</span>
+                        <h4>Corporate Gala Planning Guide</h4>
+                        <p>Everything you need to know about planning a memorable corporate gala.</p>
+                        <a href="404.html" class="btn-outline" style="margin-top:10px;display:inline-block;font-size:0.75rem;padding:6px 16px;">Read More</a>
+                    </div>
+                </div>
+                <div class="blog-h-item">
+                    <div class="img-wrap"><img src="ep2.webp" alt="Blog"></div>
+                    <div class="info">
+                        <span class="tag">Design</span>
+                        <h4>Scenic Design Trends</h4>
+                        <p>Explore the latest trends in event design and visual storytelling.</p>
+                        <a href="404.html" class="btn-outline" style="margin-top:10px;display:inline-block;font-size:0.75rem;padding:6px 16px;">Read More</a>
+                    </div>
+                </div>
+                <div class="blog-h-item">
+                    <div class="img-wrap"><img src="ep3.webp" alt="Blog"></div>
+                    <div class="info">
+                        <span class="tag">Festival</span>
+                        <h4>Sustainable Festival Guide</h4>
+                        <p>How to plan an eco-friendly festival that everyone will love.</p>
+                        <a href="404.html" class="btn-outline" style="margin-top:10px;display:inline-block;font-size:0.75rem;padding:6px 16px;">Read More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center" style="margin-top:30px;">
+                <a href="404.html" class="btn-secondary">View All Articles →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 13: CTA - SPLIT BANNER -->
+    <!-- ============================================================ -->
+    <section class="cta-split">
+        <div class="cta-split-left anim-fade-left">
+            <span class="badge">✦ Let's Create</span>
+            <h2>Ready to Start Your <span style="color:var(--primary);">Journey</span>?</h2>
+            <p>Let's craft something unforgettable together. One conversation is all it takes to begin.</p>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                <a href="404.html" class="btn-start"><i class="fas fa-paper-plane"></i> Get Started</a>
+                <a href="404.html" class="btn-outline" style="color:var(--text-light);border-color:rgba(255,255,255,0.2);"><i class="fas fa-phone"></i> Call Us</a>
+            </div>
+        </div>
+        <div class="cta-split-right anim-fade-right">
+            <img src="ec2.webp" alt="CTA">
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 14: FEATURED EVENTS - ZIG-ZAG LAYOUT -->
+    <!-- ============================================================ -->
+    <section class="events-zigzag">
+        <div class="container">
+            <span class="section-badge anim-fade-up">Upcoming</span>
+            <h2 class="section-title anim-fade-up delay-1">Featured <span class="highlight">Events</span></h2>
+            <p class="section-subtitle anim-fade-up delay-2">Don't miss these upcoming experiences.</p>
+            <div class="zigzag-container">
+                <div class="zigzag-item anim-fade-left delay-1">
+                    <div class="event-img"><img src="ep3.webp" alt="Event"></div>
+                    <div class="event-info">
+                        <div class="date"><i class="fas fa-calendar-alt"></i> Jul 12, 2026</div>
+                        <h4>Summer Garden Wedding</h4>
+                        <p>A romantic celebration with floral arches and candlelit paths.</p>
+                        <a href="404.html" class="btn-outline" style="margin-top:10px;display:inline-block;font-size:0.75rem;padding:6px 16px;">View Details</a>
+                    </div>
+                </div>
+                <div class="zigzag-item reverse anim-fade-right delay-2">
+                    <div class="event-img"><img src="ep4.webp" alt="Event"></div>
+                    <div class="event-info">
+                        <div class="date"><i class="fas fa-calendar-alt"></i> Oct 31, 2026</div>
+                        <h4>Halloween Masquerade Ball</h4>
+                        <p>An immersive evening of mystery, music, and exquisite dining.</p>
+                        <a href="404.html" class="btn-outline" style="margin-top:10px;display:inline-block;font-size:0.75rem;padding:6px 16px;">View Details</a>
+                    </div>
+                </div>
+                <div class="zigzag-item anim-fade-left delay-3">
+                    <div class="event-img"><img src="ep5.webp" alt="Event"></div>
+                    <div class="event-info">
+                        <div class="date"><i class="fas fa-calendar-alt"></i> Nov 18, 2026</div>
+                        <h4>Innovation Summit 2026</h4>
+                        <p>Where industry leaders gather to shape the future of technology.</p>
+                        <a href="404.html" class="btn-outline" style="margin-top:10px;display:inline-block;font-size:0.75rem;padding:6px 16px;">View Details</a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center" style="margin-top:40px;">
+                <a href="404.html" class="btn-secondary">View All Events →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 15: NEWSLETTER - SPLIT LAYOUT -->
+    <!-- ============================================================ -->
+    <section class="newsletter-split">
+        <div class="container">
+            <div class="newsletter-split-grid">
+                <div class="newsletter-split-left anim-fade-left">
+                    <span class="section-badge"><i class="fas fa-envelope"></i> Subscribe</span>
+                    <h2>Stay <span class="highlight">Inspired</span></h2>
+                    <p>Subscribe to our newsletter for event tips, trends, and exclusive offers delivered to your inbox.</p>
+                </div>
+                <div class="newsletter-split-right anim-fade-right">
+                    <form id="newsletterForm">
+                        <input type="email" id="newsletterEmail" placeholder="Enter your email address" required>
+                        <div class="error-message" id="newsletterError">Please enter a valid email address.</div>
+                        <button type="submit" class="btn-start"><i class="fas fa-arrow-right"></i> Subscribe Now</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER PLACEHOLDER ===== -->
+    <div id="footer-placeholder"></div>
+
+    <script>
+        // ============================================================
+        // LOAD HEADER AND FOOTER
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('header.html')
+                .then(response => {
+                    if (!response.ok) throw new Error('Header not found');
+                    return response.text();
+                })
+                .then(data => {
+                    document.getElementById('header-placeholder').innerHTML = data;
+                    setTimeout(() => {
+                        const links = document.querySelectorAll('.nav-links a, .mobile-nav-link');
+                        links.forEach(link => {
+                            if (link.getAttribute('href') === 'index.html' || 
+                                link.textContent.trim() === 'Home') {
+                                link.classList.add('active');
+                            }
+                        });
+                        if (typeof initHeaderFunctions === 'function') {
+                            initHeaderFunctions();
+                        } else {
+                            setupHamburgerMenu();
+                        }
+                    }, 100);
+                })
+                .catch(error => {
+                    console.error('Error loading header:', error);
+                    document.getElementById('header-placeholder').innerHTML = 
+                        '<div style="background:#2d1a33; color:#c9a84c; padding:20px; text-align:center; border-bottom:3px solid #c9a84c;">Header failed to load</div>';
+                });
+
+            fetch('footer.html')
+                .then(response => {
+                    if (!response.ok) throw new Error('Footer not found');
+                    return response.text();
+                })
+                .then(data => {
+                    document.getElementById('footer-placeholder').innerHTML = data;
+                })
+                .catch(error => {
+                    console.error('Error loading footer:', error);
+                    document.getElementById('footer-placeholder').innerHTML = 
+                        '<div style="background:#2d1a33; color:#a0aec0; padding:20px; text-align:center; border-top:3px solid #c9a84c;">Footer failed to load</div>';
+                });
+        });
+
+        // ============================================================
+        // HAMBURGER MENU SETUP
+        // ============================================================
+        function setupHamburgerMenu() {
+            const hamburgerBtn = document.getElementById('hamburgerBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+
+            if (hamburgerBtn && mobileMenu) {
+                hamburgerBtn.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                    mobileMenu.classList.toggle('active');
+                    document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
+                });
+
+                mobileMenu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', function() {
+                        hamburgerBtn.classList.remove('active');
+                        mobileMenu.classList.remove('active');
+                        document.body.style.overflow = '';
+                    });
+                });
+            }
+
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    if (hamburgerBtn && mobileMenu) {
+                        hamburgerBtn.classList.remove('active');
+                        mobileMenu.classList.remove('active');
+                        document.body.style.overflow = '';
+                    }
+                }
+            });
+        }
+
+        // ============================================================
+        // VIDEO PLAYER
+        // ============================================================
+        const video = document.getElementById('mainVideo');
+        const playBtn = document.getElementById('videoPlayBtn');
+
+        if (playBtn && video) {
+            playBtn.addEventListener('click', function() {
+                if (video.paused) {
+                    video.play();
+                    this.innerHTML = '<i class="fas fa-pause"></i>';
+                } else {
+                    video.pause();
+                    this.innerHTML = '<i class="fas fa-play"></i>';
+                }
+            });
+
+            video.addEventListener('ended', function() {
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            });
+        }
+
+        // ============================================================
+        // ACCORDION
+        // ============================================================
+        function toggleAccordion(el) {
+            const item = el.closest('.accordion-item');
+            const isActive = item.classList.contains('active');
+            document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('active'));
+            if (!isActive) item.classList.add('active');
+        }
+
+        // ============================================================
+        // SCROLL ANIMATIONS
+        // ============================================================
+        const animatedElements = document.querySelectorAll('.anim-fade-up, .anim-fade-left, .anim-fade-right, .anim-zoom, .anim-slide-up, .anim-flip, .anim-bounce, .anim-rotate, .anim-skew, .anim-blur, .anim-pulse, .anim-stagger');
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        animatedElements.forEach(el => {
+            scrollObserver.observe(el);
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight - 80) {
+                el.classList.add('visible');
+            }
+        });
+
+        // ============================================================
+        // COUNTING ANIMATION FOR STATS
+        // ============================================================
+        function animateNumber(element, start, end, duration, suffix) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const current = Math.floor(progress * (end - start) + start);
+                element.textContent = current.toLocaleString() + suffix;
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateNumber(document.getElementById('stat1'), 0, 520, 2000, '');
+                    animateNumber(document.getElementById('stat2'), 0, 49, 2000, '');
+                    animateNumber(document.getElementById('stat3'), 0, 14, 2000, '');
+                    animateNumber(document.getElementById('stat4'), 0, 35, 2000, '');
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        const statsSection = document.querySelector('.stats-circular');
+        if (statsSection) statsObserver.observe(statsSection);
+
+        // ============================================================
+        // NEWSLETTER FORM VALIDATION
+        // ============================================================
+        const newsletterForm = document.getElementById('newsletterForm');
+        const newsletterInput = document.getElementById('newsletterEmail');
+        const newsletterError = document.getElementById('newsletterError');
+
+        function validateEmail(email) {
+            return /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/.test(email);
+        }
+
+        if (newsletterForm) {
+            newsletterForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = newsletterInput.value.trim();
+                if (!email || !validateEmail(email)) {
+                    newsletterInput.classList.add('error');
+                    newsletterError.classList.add('show');
+                } else {
+                    newsletterInput.classList.remove('error');
+                    newsletterError.classList.remove('show');
+                    window.location.href = '404.html';
+                }
+            });
+
+            newsletterInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('error');
+                    newsletterError.classList.remove('show');
+                }
+            });
+        }
+
+        // ============================================================
+        // ALL BUTTONS GO TO 404
+        // ============================================================
+        document.querySelectorAll('a[href="404.html"]').forEach(a => {
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = '404.html';
+            });
+        });
+
+        console.log('✨ Alchemy of Moments - Home page loaded successfully');
+    </script>
+</body>
+</html>

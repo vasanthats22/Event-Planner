@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <title>Event Planner · Footer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', system-ui, sans-serif;
+        }
+
+        body {
+            background: #faf5fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== DUMMY CONTENT ===== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+        }
+
+        .main-content h1 {
+            color: #2d1a33;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        /* ===== FOOTER — Deep Velvet (#2d1a33) + Gold ===== */
+        .footer {
+            background: #2d1a33;
+            border-top: 3px solid #c9a84c;
+            padding: 60px 32px 30px;
+            margin-top: auto;
+            width: 100%;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        /* ===== FOOTER COLUMN 1: Logo + Description ===== */
+        .footer-brand .logo-section {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .footer-brand .logo-img {
+            height: 65px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .footer-brand p {
+            color: #c9b0d1;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            max-width: 300px;
+            opacity: 0.85;
+        }
+
+        .footer-brand p .highlight {
+            color: #f5edf5;
+            font-weight: 700;
+            opacity: 1;
+        }
+
+        /* ===== SOCIAL ICONS (4 only) ===== */
+        .social-icons {
+            display: flex;
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .social-icons a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(201, 176, 209, 0.08);
+            color: #c9b0d1;
+            border: 1.5px solid #5a3d68;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-size: 1.1rem;
+        }
+
+        .social-icons a:hover {
+            background: #c9a84c;
+            border-color: #c9a84c;
+            color: #2d1a33;
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(201, 168, 76, 0.3);
+        }
+
+        /* ===== FOOTER HEADINGS — FULL UNDERLINE ===== */
+        .footer-heading {
+            color: #f5edf5;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+            position: relative;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #c9a84c;
+            width: 100%;
+        }
+
+        /* ===== QUICK LINKS (Header links only) ===== */
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer-links li a {
+            color: #c9b0d1;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0.85;
+            border-bottom: 1px solid transparent;
+            padding-bottom: 2px;
+        }
+
+        .footer-links li a i {
+            font-size: 0.7rem;
+            color: #c9a84c;
+            transition: 0.2s;
+        }
+
+        .footer-links li a:hover {
+            color: #f5edf5;
+            transform: translateX(6px);
+            opacity: 1;
+            border-bottom-color: #c9a84c;
+        }
+
+        .footer-links li a:hover i {
+            transform: translateX(4px);
+            color: #dbbf7a;
+        }
+
+        /* ===== CONTACT INFO (All redirect to 404.html) ===== */
+        .footer-contact {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .footer-contact li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #c9b0d1;
+            font-size: 0.95rem;
+            opacity: 0.85;
+        }
+
+        .footer-contact li i {
+            width: 20px;
+            color: #c9a84c;
+            font-size: 1rem;
+        }
+
+        .footer-contact li a {
+            color: #c9b0d1;
+            text-decoration: none;
+            transition: 0.2s;
+            border-bottom: 1px solid transparent;
+            padding-bottom: 2px;
+        }
+
+        .footer-contact li a:hover {
+            color: #f5edf5;
+            border-bottom-color: #c9a84c;
+        }
+
+        /* ===== FOOTER BOTTOM ===== */
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 40px auto 0;
+            padding-top: 20px;
+            border-top: 1px solid rgba(201, 176, 209, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .footer-bottom p {
+            color: #c9b0d1;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .footer-bottom-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .footer-bottom-links a {
+            color: #c9b0d1;
+            text-decoration: none;
+            font-size: 0.85rem;
+            opacity: 0.7;
+            transition: 0.2s;
+            border-bottom: 1px solid transparent;
+            padding-bottom: 2px;
+        }
+
+        .footer-bottom-links a:hover {
+            opacity: 1;
+            color: #dbbf7a;
+            border-bottom-color: #c9a84c;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 992px) {
+            .footer-container {
+                grid-template-columns: 1fr 1fr;
+                gap: 30px;
+            }
+
+            .footer-brand p {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .footer {
+                padding: 40px 20px 20px;
+            }
+
+            .footer-container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .footer-brand .logo-img {
+                height: 55px;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .footer-bottom-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 14px;
+            }
+
+            .social-icons {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .footer-brand .logo-img {
+                height: 45px;
+            }
+
+            .footer-heading {
+                font-size: 1rem;
+            }
+
+            .footer-links li a,
+            .footer-contact li {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== FOOTER ====== -->
+    <footer class="footer">
+        <div class="footer-container">
+
+            <!-- COLUMN 1: Logo + Description + Social Icons -->
+            <div class="footer-brand">
+                <a href="index.html" class="logo-section">
+                    <img src="Stacklyy.webp" alt="Stackly Logo" class="logo-img" onerror="this.src='https://placehold.co/200x65/c9a84c/2d1a33?text=EventPlanner'">
+                </a>
+                <p>
+                    <span class="highlight">Plan your dream events</span> with elegance and precision. 
+                    From weddings to corporate gatherings, we bring your vision to life.
+                </p>
+                <div class="social-icons">
+                    <a href="404.html" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="404.html" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="404.html" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="404.html" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+
+            <!-- COLUMN 2: Quick Links (Header links only) -->
+            <div>
+                <h3 class="footer-heading">Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="index.html"><i class="fas fa-chevron-right"></i> Home</a></li>
+                    <li><a href="events.html"><i class="fas fa-chevron-right"></i> Events</a></li>
+                    <li><a href="venues.html"><i class="fas fa-chevron-right"></i> Venues</a></li>
+                    <li><a href="vendors.html"><i class="fas fa-chevron-right"></i> Vendors</a></li>
+                    <li><a href="contact.html"><i class="fas fa-chevron-right"></i> Contact</a></li>
+                </ul>
+            </div>
+
+            <!-- COLUMN 3: Our Services (All redirect to 404.html) -->
+            <div>
+                <h3 class="footer-heading">Our Services</h3>
+                <ul class="footer-links">
+                    <li><a href="404.html"><i class="fas fa-chevron-right"></i> Wedding Planning</a></li>
+                    <li><a href="404.html"><i class="fas fa-chevron-right"></i> Corporate Events</a></li>
+                    <li><a href="404.html"><i class="fas fa-chevron-right"></i> Birthday Parties</a></li>
+                    <li><a href="404.html"><i class="fas fa-chevron-right"></i> Conferences</a></li>
+                    <li><a href="404.html"><i class="fas fa-chevron-right"></i> Private Gatherings</a></li>
+                </ul>
+            </div>
+
+            <!-- COLUMN 4: Contact Info (All redirect to 404.html) -->
+            <div>
+                <h3 class="footer-heading">Get In Touch</h3>
+                <ul class="footer-contact">
+                    <li><i class="fas fa-map-marker-alt"></i> <a href="404.html">123 Event Street, City, Country</a></li>
+                    <li><i class="fas fa-phone-alt"></i> <a href="404.html">+1 234 567 890</a></li>
+                    <li><i class="fas fa-envelope"></i> <a href="404.html">info@eventplanner.com</a></li>
+                    <li><i class="fas fa-clock"></i> <a href="404.html">Mon - Sat: 9:00 AM - 8:00 PM</a></li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- ====== FOOTER BOTTOM (All redirect to 404.html except logo) ====== -->
+        <div class="footer-bottom">
+            <p>&copy; 2026 <strong style="color:#f5edf5;">EventPlanner</strong>. All rights reserved.</p>
+            <div class="footer-bottom-links">
+                <a href="404.html">Privacy Policy</a>
+                <a href="404.html">Terms of Service</a>
+                <a href="404.html">Cookie Policy</a>
+                <a href="404.html">Support</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

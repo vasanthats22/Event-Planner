@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Event Planner-Planner Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8f2f8;
+            color: #2d1a33;
+            overflow-x: hidden;
+            width: 100%;
+            padding-top: 100px;
+        }
+
+        /* ===== HEADER - INDEX PAGE COLOR SCHEME ===== */
+        .header {
+            background: #2d1a33;
+            box-shadow: 0 4px 24px rgba(45, 26, 51, 0.3);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            width: 100%;
+            border-bottom: 3px solid #c9a84c;
+        }
+
+        .header-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .logo-area img {
+            height: 46px;
+            width: auto;
+        }
+
+        .logo-fallback {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #f5edf5;
+            display: none;
+        }
+        .logo-fallback i {
+            color: #c9a84c;
+            margin-right: 6px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 18px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #c9b0d1;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: all 0.3s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .nav-btn i {
+            margin-right: 8px;
+            color: #c9a84c;
+        }
+
+        .nav-btn:hover {
+            background: rgba(201, 168, 76, 0.15);
+            color: #f5edf5;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: #c9a84c;
+            color: #2d1a33;
+            box-shadow: 0 4px 15px rgba(201, 168, 76, 0.3);
+        }
+
+        .nav-btn.active i {
+            color: #2d1a33;
+        }
+
+        .role-badge {
+            background: #c9a84c;
+            color: #2d1a33;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .right-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .back-home-btn, .logout-btn {
+            background: transparent;
+            border: 2px solid rgba(245, 237, 245, 0.15);
+            padding: 6px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+
+        .back-home-btn {
+            color: #c9b0d1;
+        }
+
+        .back-home-btn:hover {
+            background: rgba(201, 168, 76, 0.15);
+            color: #f5edf5;
+            border-color: #c9a84c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(201, 168, 76, 0.15);
+        }
+
+        .logout-btn {
+            background: #c9a84c;
+            color: #2d1a33;
+            border-color: #c9a84c;
+            box-shadow: 0 4px 15px rgba(201, 168, 76, 0.2);
+        }
+
+        .logout-btn:hover {
+            background: #dbbf7a;
+            color: #2d1a33;
+            border-color: #dbbf7a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(201, 168, 76, 0.35);
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 24px;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        .dashboard-title {
+            margin-bottom: 24px;
+            border-left: 5px solid #c9a84c;
+            padding-left: 20px;
+        }
+
+        .dashboard-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d1a33;
+        }
+
+        .dashboard-title h1 span {
+            color: #c9a84c;
+        }
+
+        .dashboard-title p {
+            color: #7a5a8a;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        .welcome-section {
+            background: linear-gradient(135deg, rgba(201, 168, 76, 0.08), rgba(45, 26, 51, 0.03));
+            border-radius: 20px;
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            border: 1px solid rgba(201, 168, 76, 0.15);
+        }
+
+        .welcome-section h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2d1a33;
+        }
+
+        .welcome-section h2 span {
+            color: #c9a84c;
+        }
+
+        .welcome-section p {
+            color: #7a5a8a;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        /* ===== STATS ===== */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 12px rgba(45, 26, 51, 0.04);
+            border: 1px solid rgba(45, 26, 51, 0.06);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(201, 168, 76, 0.15);
+            border-color: #c9a84c;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, rgba(201, 168, 76, 0.15), rgba(201, 168, 76, 0.04));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #c9a84c;
+        }
+
+        .stat-content h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #2d1a33;
+        }
+
+        .stat-content p {
+            color: #7a5a8a;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* ===== QUICK STATS ===== */
+        .quick-stats-bar {
+            background: #ffffff;
+            border-radius: 60px;
+            padding: 14px 28px;
+            margin-bottom: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+            border: 1px solid rgba(45, 26, 51, 0.06);
+        }
+
+        .quick-stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quick-stat-label {
+            color: #7a5a8a;
+            font-size: 0.8rem;
+        }
+
+        .quick-stat-value {
+            font-weight: 700;
+            background: rgba(201, 168, 76, 0.12);
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: #2d1a33;
+        }
+
+        /* ===== CHARTS ===== */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .chart-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(45, 26, 51, 0.06);
+            box-shadow: 0 4px 12px rgba(45, 26, 51, 0.03);
+            width: 100%;
+        }
+
+        .chart-card h3 {
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #2d1a33;
+        }
+
+        .chart-card h3 i {
+            color: #c9a84c;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: auto;
+            min-height: 180px;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto !important;
+            width: 100% !important;
+        }
+
+        /* ===== DASHBOARD GRID ===== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .section-header h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #2d1a33;
+        }
+
+        .section-header a {
+            color: #c9a84c;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .section-header a:hover {
+            color: #b8923a;
+        }
+
+        /* ===== MY EVENTS ===== */
+        .my-events {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .my-event-item {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 14px 18px;
+            border: 1px solid rgba(45, 26, 51, 0.06);
+            transition: all 0.2s;
+        }
+
+        .my-event-item:hover {
+            border-color: #c9a84c;
+            box-shadow: 0 4px 15px rgba(201, 168, 76, 0.08);
+        }
+
+        .my-event-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .my-event-id {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #2d1a33;
+        }
+
+        .my-event-badge {
+            background: rgba(201, 168, 76, 0.15);
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            color: #2d1a33;
+            font-weight: 600;
+        }
+
+        .my-event-desc {
+            font-size: 0.85rem;
+            color: #7a5a8a;
+            margin-bottom: 8px;
+        }
+
+        .my-event-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .my-event-info {
+            font-size: 0.75rem;
+            color: #7a5a8a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .my-event-info i {
+            color: #c9a84c;
+        }
+
+        .status-badge {
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .status-upcoming { background: #e8f5e9; color: #2e7d32; }
+        .status-ongoing { background: #fff3e0; color: #f57c00; }
+        .status-completed { background: #e3f2fd; color: #0a2540; }
+        .status-planning { background: #fce4ec; color: #c62828; }
+        .status-confirmed { background: #e8f5e9; color: #2e7d32; }
+
+        /* ===== TASKS ===== */
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(45, 26, 51, 0.06);
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-item .task-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid #dcc4cc;
+            cursor: pointer;
+            flex-shrink: 0;
+            accent-color: #c9a84c;
+        }
+
+        .task-item .task-info h4 {
+            font-size: 0.9rem;
+            color: #2d1a33;
+        }
+
+        .task-item .task-info p {
+            font-size: 0.75rem;
+            color: #7a5a8a;
+        }
+
+        .task-item .task-priority {
+            margin-left: auto;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 12px;
+            border-radius: 60px;
+        }
+
+        .task-item .task-priority.high {
+            background: rgba(255, 68, 68, 0.12);
+            color: #ff4444;
+        }
+
+        .task-item .task-priority.medium {
+            background: rgba(255, 165, 0, 0.12);
+            color: #ffa500;
+        }
+
+        .task-item .task-priority.low {
+            background: rgba(46, 160, 67, 0.12);
+            color: #2ea043;
+        }
+
+        /* ===== RIGHT COLUMN ===== */
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 18px 20px;
+            border: 1px solid rgba(45, 26, 51, 0.06);
+        }
+
+        .info-card h3 {
+            font-size: 0.95rem;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #2d1a33;
+        }
+
+        .info-card h3 i {
+            color: #c9a84c;
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(45, 26, 51, 0.06);
+        }
+
+        .alert-item:last-child {
+            border-bottom: none;
+        }
+
+        .alert-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+
+        .alert-icon.urgent { background: #fce4ec; color: #c62828; }
+        .alert-icon.info { background: #e3f2fd; color: #0a2540; }
+        .alert-icon.success { background: #e8f5e9; color: #2e7d32; }
+
+        .alert-text {
+            font-size: 0.8rem;
+            color: #2d1a33;
+        }
+
+        .alert-text .highlight {
+            color: #c9a84c;
+            font-weight: 600;
+        }
+
+        .alert-time {
+            font-size: 0.6rem;
+            color: #b8a8b8;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            background: #f8f2f8;
+            border: 1px solid rgba(45, 26, 51, 0.08);
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            color: #2d1a33;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-btn i {
+            color: #c9a84c;
+        }
+
+        .action-btn:hover {
+            background: #2d1a33;
+            color: #f5edf5;
+            border-color: #2d1a33;
+            transform: translateY(-2px);
+        }
+
+        .action-btn:hover i {
+            color: #f5edf5;
+        }
+
+        /* ===== CONTENT SECTIONS ===== */
+        .content-section {
+            display: block;
+        }
+
+        .content-section.hidden {
+            display: none;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .enhanced-card {
+            background: linear-gradient(135deg, rgba(201, 168, 76, 0.05), #ffffff);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(45, 26, 51, 0.06);
+        }
+
+        .enhanced-card h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: #2d1a33;
+        }
+
+        .enhanced-card p {
+            color: #7a5a8a;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+
+        .enhanced-card .highlight {
+            color: #c9a84c;
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            margin: 6px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #c9a84c, #b8923a);
+            border-radius: 10px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1100px) {
+            .header-container {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+            .logo-area { justify-content: center; }
+            .nav-links { justify-content: center; }
+            .right-actions { justify-content: center; }
+            body { padding-top: 160px; }
+        }
+
+        @media (max-width: 900px) {
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .charts-row { grid-template-columns: repeat(2, 1fr); }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .logo-area img { height: 40px; }
+            .quick-stats-bar { border-radius: 24px; flex-direction: column; align-items: stretch; }
+            .quick-stat-item { justify-content: space-between; }
+            .nav-btn { padding: 6px 14px; font-size: 0.75rem; }
+            body { padding-top: 180px; }
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 16px; }
+            .stats-row { grid-template-columns: 1fr; }
+            .charts-row { grid-template-columns: 1fr; }
+            .chart-container { min-height: 200px; }
+            .dashboard-title h1 { font-size: 22px; }
+            .welcome-section { padding: 14px 16px; }
+            .stat-card { padding: 14px; }
+            .quick-stats-bar { padding: 14px; }
+            .role-badge { font-size: 0.55rem; padding: 3px 10px; }
+            .back-home-btn, .logout-btn { padding: 5px 14px; font-size: 0.7rem; }
+            .dashboard-title { padding-left: 12px; }
+            body { padding-top: 200px; }
+        }
+
+        @media (max-width: 400px) {
+            .right-actions { flex-direction: column; align-items: stretch; }
+            .back-home-btn, .logout-btn { justify-content: center; }
+            .logo-area img { height: 35px; }
+            .nav-btn { padding: 4px 10px; font-size: 0.65rem; }
+            .nav-btn i { margin-right: 4px; }
+            body { padding-top: 220px; }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f8f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c9a84c; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b8923a; }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-container">
+        <a href="index.html" class="logo-area">
+            <img src="Stacklyy.webp" alt="Alchemy Moments" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <span class="logo-fallback"><i class="fas fa-calendar-alt"></i>Alchemy</span>
+        </a>
+        <div class="nav-links">
+            <button class="nav-btn active" data-section="dashboard"><i class="fas fa-chart-pie"></i> Dashboard</button>
+            <button class="nav-btn" data-section="myevents"><i class="fas fa-calendar-check"></i> My Events</button>
+            <button class="nav-btn" data-section="tasks"><i class="fas fa-tasks"></i> Tasks</button>
+            <button class="nav-btn" data-section="vendors"><i class="fas fa-handshake"></i> Vendors</button>
+            <button class="nav-btn" data-section="reports"><i class="fas fa-chart-bar"></i> Reports</button>
+        </div>
+        <div class="right-actions">
+            <span class="role-badge"><i class="fas fa-user"></i> Planner</span>
+            <button class="back-home-btn" id="backHomeBtn"><i class="fas fa-home"></i> Home</button>
+            <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div class="dashboard-title">
+        <h1>📋 Event Planner <span>Dashboard</span></h1>
+        <p>Manage your events, tasks, and vendor relationships</p>
+    </div>
+
+    <!-- ===== DASHBOARD SECTION ===== -->
+    <div id="dashboard-section" class="content-section">
+        <div class="welcome-section">
+            <h2>Welcome back, <span>Planner</span> 👋</h2>
+            <p>You have 12 active events, 8 pending tasks, and 24 vendor contacts today</p>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="stat-content">
+                    <h3 id="statEvents">12</h3>
+                    <p>Active Events</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-tasks"></i></div>
+                <div class="stat-content">
+                    <h3 id="statTasks">8</h3>
+                    <p>Pending Tasks</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-handshake"></i></div>
+                <div class="stat-content">
+                    <h3 id="statVendors">24</h3>
+                    <p>Vendor Contacts</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-envelope"></i></div>
+                <div class="stat-content">
+                    <h3 id="statMessages">16</h3>
+                    <p>Client Messages</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-stats-bar">
+            <div class="quick-stat-item">
+                <span class="quick-stat-label">📊 Events This Month</span>
+                <span class="quick-stat-value" id="quickEventsMonth">5</span>
+            </div>
+            <div class="quick-stat-item">
+                <span class="quick-stat-label">✅ Completed Tasks</span>
+                <span class="quick-stat-value" id="quickCompletedTasks">12</span>
+            </div>
+            <div class="quick-stat-item">
+                <span class="quick-stat-label">🌟 Top Category</span>
+                <span class="quick-stat-value" id="quickTopCategory">Weddings</span>
+            </div>
+            <div class="quick-stat-item">
+                <span class="quick-stat-label">🏆 Client Rating</span>
+                <span class="quick-stat-value" id="quickRating">4.9★</span>
+            </div>
+        </div>
+
+        <div class="charts-row">
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-line"></i> Event Progress</h3>
+                <div class="chart-container"><canvas id="progressChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-pie"></i> Event Categories</h3>
+                <div class="chart-container"><canvas id="categoryChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-bar"></i> Vendor Usage</h3>
+                <div class="chart-container"><canvas id="vendorChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div>
+                <div class="section-header">
+                    <h2>📅 My Events</h2>
+                    <a href="404.html">View All <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="my-events">
+                    <div class="my-event-item">
+                        <div class="my-event-header">
+                            <span class="my-event-id">#E-001 · Ethereal Garden Wedding</span>
+                            <span class="my-event-badge">In Progress</span>
+                        </div>
+                        <div class="my-event-desc">Romantic wedding · Tuscany · 200 guests</div>
+                        <div class="my-event-meta">
+                            <div class="my-event-info"><i class="fas fa-calendar-alt"></i> Jun 15, 2026</div>
+                            <span class="status-badge status-ongoing">Ongoing</span>
+                        </div>
+                    </div>
+                    <div class="my-event-item">
+                        <div class="my-event-header">
+                            <span class="my-event-id">#E-002 · Midnight Masquerade Gala</span>
+                            <span class="my-event-badge">Planning</span>
+                        </div>
+                        <div class="my-event-desc">Opulent gala · Paris · 350 guests</div>
+                        <div class="my-event-meta">
+                            <div class="my-event-info"><i class="fas fa-calendar-alt"></i> Oct 31, 2026</div>
+                            <span class="status-badge status-planning">Planning</span>
+                        </div>
+                    </div>
+                    <div class="my-event-item">
+                        <div class="my-event-header">
+                            <span class="my-event-id">#E-003 · Innovation Summit 2026</span>
+                            <span class="my-event-badge">Confirmed</span>
+                        </div>
+                        <div class="my-event-desc">Tech conference · Singapore · 500 guests</div>
+                        <div class="my-event-meta">
+                            <div class="my-event-info"><i class="fas fa-calendar-alt"></i> Nov 18, 2026</div>
+                            <span class="status-badge status-confirmed">Confirmed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-col">
+                <div class="info-card">
+                    <h3><i class="fas fa-list-check"></i> Upcoming Tasks</h3>
+                    <div class="task-item">
+                        <input type="checkbox" class="task-check">
+                        <div class="task-info">
+                            <h4>Finalize catering menu</h4>
+                            <p>Due: Tomorrow</p>
+                        </div>
+                        <span class="task-priority high">High</span>
+                    </div>
+                    <div class="task-item">
+                        <input type="checkbox" class="task-check">
+                        <div class="task-info">
+                            <h4>Send venue contracts</h4>
+                            <p>Due: 2 days</p>
+                        </div>
+                        <span class="task-priority high">High</span>
+                    </div>
+                    <div class="task-item">
+                        <input type="checkbox" class="task-check">
+                        <div class="task-info">
+                            <h4>Review vendor proposals</h4>
+                            <p>Due: 5 days</p>
+                        </div>
+                        <span class="task-priority medium">Medium</span>
+                    </div>
+                    <div class="task-item">
+                        <input type="checkbox" class="task-check">
+                        <div class="task-info">
+                            <h4>Update guest list</h4>
+                            <p>Due: 1 week</p>
+                        </div>
+                        <span class="task-priority low">Low</span>
+                    </div>
+                    <a href="404.html" class="action-btn" style="margin-top:10px; width:100%; justify-content:center;">
+                        <i class="fas fa-plus"></i> Add Task
+                    </a>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-bell"></i> Notifications</h3>
+                    <div class="alert-item">
+                        <div class="alert-icon urgent"><i class="fas fa-exclamation"></i></div>
+                        <div class="alert-text">Catering <span class="highlight">confirmation</span> pending</div>
+                        <span class="alert-time">5 min ago</span>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-icon info"><i class="fas fa-info"></i></div>
+                        <div class="alert-text">Client <span class="highlight">sent new requirements</span></div>
+                        <span class="alert-time">15 min ago</span>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-icon success"><i class="fas fa-check"></i></div>
+                        <div class="alert-text">Venue <span class="highlight">confirmed</span> for #E-002</div>
+                        <span class="alert-time">30 min ago</span>
+                    </div>
+                    <a href="404.html" class="action-btn" style="margin-top:10px; width:100%; justify-content:center;">
+                        <i class="fas fa-eye"></i> View All
+                    </a>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                    <div class="action-buttons">
+                        <a href="404.html" class="action-btn"><i class="fas fa-plus"></i> New Event</a>
+                        <a href="404.html" class="action-btn"><i class="fas fa-handshake"></i> Find Vendor</a>
+                        <a href="404.html" class="action-btn"><i class="fas fa-file-alt"></i> Generate Report</a>
+                        <a href="404.html" class="action-btn"><i class="fas fa-calendar-alt"></i> View Calendar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MY EVENTS SECTION ===== -->
+    <div id="myevents-section" class="content-section hidden">
+        <div class="dashboard-title">
+            <h1>📅 My Events</h1>
+            <p>Manage all your assigned events</p>
+        </div>
+        <div class="enhanced-card">
+            <h3>All My Events</h3>
+            <div class="my-events">
+                <div class="my-event-item">
+                    <div class="my-event-header">
+                        <span class="my-event-id">#E-001 · Ethereal Garden Wedding</span>
+                        <span class="my-event-badge">In Progress</span>
+                    </div>
+                    <div class="my-event-desc">Romantic wedding · Tuscany · 200 guests</div>
+                    <div class="my-event-meta">
+                        <div class="my-event-info"><i class="fas fa-calendar-alt"></i> Jun 15, 2026</div>
+                        <span class="status-badge status-ongoing">Ongoing</span>
+                    </div>
+                </div>
+                <div class="my-event-item">
+                    <div class="my-event-header">
+                        <span class="my-event-id">#E-002 · Midnight Masquerade Gala</span>
+                        <span class="my-event-badge">Planning</span>
+                    </div>
+                    <div class="my-event-desc">Opulent gala · Paris · 350 guests</div>
+                    <div class="my-event-meta">
+                        <div class="my-event-info"><i class="fas fa-calendar-alt"></i> Oct 31, 2026</div>
+                        <span class="status-badge status-planning">Planning</span>
+                    </div>
+                </div>
+                <div class="my-event-item">
+                    <div class="my-event-header">
+                        <span class="my-event-id">#E-003 · Innovation Summit 2026</span>
+                        <span class="my-event-badge">Confirmed</span>
+                    </div>
+                    <div class="my-event-desc">Tech conference · Singapore · 500 guests</div>
+                    <div class="my-event-meta">
+                        <div class="my-event-info"><i class="fas fa-calendar-alt"></i> Nov 18, 2026</div>
+                        <span class="status-badge status-confirmed">Confirmed</span>
+                    </div>
+                </div>
+                <div class="my-event-item">
+                    <div class="my-event-header">
+                        <span class="my-event-id">#E-004 · Winter Wonderland Ball</span>
+                        <span class="my-event-badge">Upcoming</span>
+                    </div>
+                    <div class="my-event-desc">Holiday gala · New York · 400 guests</div>
+                    <div class="my-event-meta">
+                        <div class="my-event-info"><i class="fas fa-calendar-alt"></i> Dec 20, 2026</div>
+                        <span class="status-badge status-upcoming">Upcoming</span>
+                    </div>
+                </div>
+            </div>
+            <a href="404.html" class="action-btn" style="margin-top:16px;"><i class="fas fa-plus"></i> Create New Event</a>
+        </div>
+    </div>
+
+    <!-- ===== TASKS SECTION ===== -->
+    <div id="tasks-section" class="content-section hidden">
+        <div class="dashboard-title">
+            <h1>✅ Task Management</h1>
+            <p>Manage all your event planning tasks</p>
+        </div>
+        <div class="grid-2">
+            <div class="enhanced-card">
+                <h3>Task Status</h3>
+                <p>Completed: <span class="highlight">12 tasks</span></p>
+                <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+                <p>In Progress: <span class="highlight">8 tasks</span></p>
+                <div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div>
+                <p>Pending: <span class="highlight">5 tasks</span></p>
+                <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+                <a href="404.html" class="action-btn" style="margin-top:12px;">View All Tasks</a>
+            </div>
+            <div class="enhanced-card">
+                <h3>Task Priorities</h3>
+                <p>High Priority: <span class="highlight">3 tasks</span></p>
+                <p>Medium Priority: <span class="highlight">5 tasks</span></p>
+                <p>Low Priority: <span class="highlight">4 tasks</span></p>
+                <div class="progress-bar"><div class="progress-fill" style="width:70%"></div></div>
+                <a href="404.html" class="action-btn" style="margin-top:12px;">Add New Task</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== VENDORS SECTION ===== -->
+    <div id="vendors-section" class="content-section hidden">
+        <div class="dashboard-title">
+            <h1>🤝 Vendor Management</h1>
+            <p>Manage your vendor relationships and contacts</p>
+        </div>
+        <div class="grid-2">
+            <div class="enhanced-card">
+                <h3>Vendor Categories</h3>
+                <p>Catering - 8 vendors</p>
+                <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+                <p>Photography - 6 vendors</p>
+                <div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
+                <p>Decor - 5 vendors</p>
+                <div class="progress-bar"><div class="progress-fill" style="width:38%"></div></div>
+                <a href="404.html" class="action-btn" style="margin-top:12px;">Manage Vendors</a>
+            </div>
+            <div class="enhanced-card">
+                <h3>Quick Actions</h3>
+                <div class="action-buttons" style="flex-direction:column;">
+                    <a href="404.html" class="action-btn"><i class="fas fa-plus"></i> Add Vendor</a>
+                    <a href="404.html" class="action-btn"><i class="fas fa-edit"></i> Update Vendor Info</a>
+                    <a href="404.html" class="action-btn"><i class="fas fa-file-alt"></i> Vendor Report</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== REPORTS SECTION ===== -->
+    <div id="reports-section" class="content-section hidden">
+        <div class="dashboard-title">
+            <h1>📈 Reports & Analytics</h1>
+            <p>Generate and download event planning reports</p>
+        </div>
+        <div class="grid-2">
+            <div class="enhanced-card">
+                <h3>Planning Summary</h3>
+                <p>Total Events Planned: <span class="highlight">24</span></p>
+                <p>Tasks Completed: <span class="highlight">45</span></p>
+                <p>Vendors Contacted: <span class="highlight">28</span></p>
+                <p>Client Satisfaction: <span class="highlight">4.9★</span></p>
+                <a href="404.html" class="action-btn" style="margin-top:12px;">Download Full Report</a>
+            </div>
+            <div class="enhanced-card">
+                <h3>Quick Reports</h3>
+                <div class="action-buttons" style="flex-direction:column;">
+                    <a href="404.html" class="action-btn"><i class="fas fa-file-pdf"></i> Event Planner Report</a>
+                    <a href="404.html" class="action-btn"><i class="fas fa-file-excel"></i> Task Analytics Report</a>
+                    <a href="404.html" class="action-btn"><i class="fas fa-file-alt"></i> Vendor Performance Report</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const barColors = ['#c9a84c', '#b8923a', '#2d1a33', '#7a5a8a'];
+
+        // ===== PROGRESS CHART =====
+        const progressCtx = document.getElementById('progressChart').getContext('2d');
+        new Chart(progressCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
+                datasets: [{ label: 'Event Progress', data: [20, 40, 55, 70, 85], borderColor: '#c9a84c', backgroundColor: 'rgba(201, 168, 76, 0.12)', tension: 0.4, fill: true, borderWidth: 3 }]
+            },
+            options: { responsive: true, maintainAspectRatio: true, aspectRatio: 1.5, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, grid: { color: '#f0f0f0' } }, x: { grid: { display: false } } } }
+        });
+
+        // ===== CATEGORY PIE CHART =====
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Weddings', 'Galas', 'Corporate', 'Festivals', 'Private'],
+                datasets: [{ data: [8, 5, 4, 3, 2], backgroundColor: ['#c9a84c', '#b8923a', '#2d1a33', '#7a5a8a', '#b8a8b8'], borderWidth: 0 }]
+            },
+            options: { responsive: true, maintainAspectRatio: true, aspectRatio: 1.5, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } }
+        });
+
+        // ===== VENDOR BAR CHART =====
+        const vendorCtx = document.getElementById('vendorChart').getContext('2d');
+        new Chart(vendorCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Catering', 'Photography', 'Decor', 'Floral', 'Music'],
+                datasets: [{ label: 'Events', data: [8, 6, 5, 4, 3], backgroundColor: barColors, borderRadius: 8, barPercentage: 0.7 }]
+            },
+            options: { responsive: true, maintainAspectRatio: true, aspectRatio: 1.5, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f0f0f0' } }, x: { grid: { display: false } } } }
+        });
+
+        // ===== NAVIGATION =====
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const sections = {
+            dashboard: document.getElementById('dashboard-section'),
+            myevents: document.getElementById('myevents-section'),
+            tasks: document.getElementById('tasks-section'),
+            vendors: document.getElementById('vendors-section'),
+            reports: document.getElementById('reports-section')
+        };
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                navBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const section = this.getAttribute('data-section');
+                Object.values(sections).forEach(s => { if (s) s.classList.add('hidden'); });
+                if (sections[section]) {
+                    sections[section].classList.remove('hidden');
+                }
+            });
+        });
+
+        // ===== BUTTONS =====
+        document.getElementById('backHomeBtn').addEventListener('click', () => window.location.href = 'index.html');
+        document.getElementById('logoutBtn').addEventListener('click', () => window.location.href = 'login.html');
+
+        // ===== LIVE UPDATES =====
+        function updateStats() {
+            document.getElementById('statEvents').textContent = Math.floor(Math.random() * 10) + 10;
+            document.getElementById('statTasks').textContent = Math.floor(Math.random() * 8) + 5;
+            document.getElementById('statVendors').textContent = Math.floor(Math.random() * 10) + 20;
+            document.getElementById('statMessages').textContent = Math.floor(Math.random() * 10) + 12;
+            document.getElementById('quickEventsMonth').textContent = Math.floor(Math.random() * 5) + 3;
+            document.getElementById('quickCompletedTasks').textContent = Math.floor(Math.random() * 10) + 8;
+        }
+        setInterval(updateStats, 8000);
+
+        console.log('%c📋 Alchemy of Moments | Planner Dashboard', 'color: #c9a84c; font-size: 16px; font-weight: bold;');
+        console.log('%c🌟 Fully responsive event planning management', 'color: #2d1a33; font-size: 12px;');
+    });
+</script>
+
+</body>
+</html>

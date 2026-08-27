@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Event Planner-Vendors</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', system-ui, sans-serif;
+            background: #f8f2f8;
+            color: #2d1a33;
+            line-height: 1.5;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            overflow-x: hidden;
+        }
+
+        /* ===== ANIMATION CLASSES ===== */
+        .anim-fade-up, .anim-fade-left, .anim-fade-right, .anim-zoom, .anim-slide-up, .anim-flip, .anim-bounce, .anim-rotate, .anim-skew, .anim-blur, .anim-pulse {
+            opacity: 0;
+            transition: all 0.9s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .anim-fade-up { transform: translateY(60px); }
+        .anim-fade-left { transform: translateX(-70px); }
+        .anim-fade-right { transform: translateX(70px); }
+        .anim-zoom { transform: scale(0.7); }
+        .anim-slide-up { transform: translateY(80px); }
+        .anim-flip { transform: rotateY(90deg); }
+        .anim-bounce { transform: scale(0.5); }
+        .anim-rotate { transform: rotate(-15deg) scale(0.8); }
+        .anim-skew { transform: skewX(-20deg) scale(0.8); }
+        .anim-blur { filter: blur(10px); transform: scale(0.9); }
+        .anim-pulse { transform: scale(0.8); }
+        
+        .visible {
+            opacity: 1;
+            transform: translateX(0) translateY(0) scale(1) rotateY(0deg) rotate(0deg) skewX(0deg);
+            filter: blur(0);
+        }
+
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+        .delay-4 { transition-delay: 0.4s; }
+        .delay-5 { transition-delay: 0.5s; }
+
+        /* ===== COLOR VARIABLES ===== */
+        :root {
+            --primary: #c9a84c;
+            --primary-dark: #b8923a;
+            --primary-light: #dbbf7a;
+            --dark-bg: #2d1a33;
+            --dark-secondary: #4a2d5a;
+            --light-bg: #f8f2f8;
+            --card-bg: #ffffff;
+            --text-dark: #2d1a33;
+            --text-light: #f5edf5;
+            --text-muted: #c9b0d1;
+            --border-color: #5a3d68;
+            --shadow: rgba(45, 26, 51, 0.15);
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--dark-bg);
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(201, 168, 76, 0.3);
+        }
+
+        .btn-outline {
+            display: inline-block;
+            background: transparent;
+            color: var(--dark-bg);
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .btn-outline:hover {
+            background: var(--border-color);
+            color: var(--text-light);
+            transform: translateY(-3px);
+        }
+
+        .btn-start {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--dark-bg);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-start:hover {
+            background: var(--primary-light);
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(201, 168, 76, 0.3);
+        }
+
+        .btn-secondary {
+            display: inline-block;
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 12px 32px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: var(--dark-bg);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(201, 168, 76, 0.2);
+        }
+
+        .highlight {
+            color: var(--primary);
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 16px;
+            color: var(--text-dark);
+        }
+
+        .section-title .highlight {
+            color: var(--primary);
+        }
+
+        .section-badge {
+            background: rgba(201, 168, 76, 0.12);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 60px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.05rem;
+            color: #7a5a8a;
+            max-width: 600px;
+            margin: -10px auto 40px;
+            line-height: 1.6;
+        }
+
+        .text-center { text-align: center; }
+
+        #header-placeholder {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        #footer-placeholder {
+            margin-top: 40px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 1: HERO - SAME AS PREVIOUS PAGES */
+        /* ============================================================ */
+        .hero-vendors {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+            padding: 60px 0 40px;
+            flex-wrap: wrap;
+            min-height: 80vh;
+        }
+
+        .hero-vendors-content {
+            flex: 1;
+        }
+
+        .hero-vendors-badge {
+            background: rgba(201, 168, 76, 0.12);
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 60px;
+            margin-bottom: 24px;
+        }
+
+        .hero-vendors-content h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            color: var(--dark-bg);
+        }
+
+        .hero-vendors-content p {
+            font-size: 18px;
+            color: #7a5a8a;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .hero-vendors-image {
+            flex: 1;
+            text-align: center;
+        }
+
+        .hero-vendors-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 24px;
+            box-shadow: 0 8px 24px var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .hero-vendors-image img:hover {
+            transform: scale(1.02);
+        }
+
+        .common-btn {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 2: VENDOR TYPES - BANNER STRIP (NO CLICK) */
+        /* ============================================================ */
+        .vendor-banner-strip {
+            padding: 60px 0;
+            background: var(--card-bg);
+        }
+
+        .banner-strip-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .banner-strip-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--light-bg);
+            padding: 14px 24px;
+            border-radius: 60px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: default;
+            pointer-events: none;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .banner-strip-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px var(--shadow);
+        }
+
+        .banner-strip-item .icon {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+
+        .banner-strip-item .info h4 {
+            font-size: 0.95rem;
+            color: var(--dark-bg);
+        }
+
+        .banner-strip-item .info p {
+            font-size: 0.7rem;
+            opacity: 0.5;
+            color: var(--dark-bg);
+        }
+
+        /* ============================================================ */
+        /* SECTION 3: HORIZONTAL SCROLL - VENDOR CARDS */
+        /* ============================================================ */
+        .vendor-horizontal-scroll {
+            padding: 80px 0;
+            background: var(--light-bg);
+        }
+
+        .h-scroll-track {
+            display: flex;
+            gap: 24px;
+            overflow-x: auto;
+            padding: 20px 4px 30px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .h-scroll-track::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .h-scroll-track::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .h-scroll-track::-webkit-scrollbar-track {
+            background: rgba(45, 26, 51, 0.06);
+            border-radius: 10px;
+        }
+
+        .h-scroll-item {
+            min-width: 300px;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px var(--shadow);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .h-scroll-item:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 12px 36px var(--shadow);
+        }
+
+        .h-scroll-item .img-wrap {
+            height: 160px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .h-scroll-item .img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .h-scroll-item:hover .img-wrap img {
+            transform: scale(1.06);
+        }
+
+        .h-scroll-item .img-wrap .rating {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary);
+            color: var(--dark-bg);
+            padding: 3px 10px;
+            border-radius: 60px;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+
+        .h-scroll-item .info {
+            padding: 14px 16px 18px;
+        }
+
+        .h-scroll-item .info h4 {
+            font-size: 0.95rem;
+            color: var(--dark-bg);
+        }
+
+        .h-scroll-item .info p {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            color: var(--dark-bg);
+        }
+
+        .h-scroll-item .info .category-tag {
+            display: inline-block;
+            margin-top: 4px;
+            background: rgba(201, 168, 76, 0.08);
+            color: var(--primary);
+            padding: 2px 10px;
+            border-radius: 60px;
+            font-size: 0.6rem;
+            font-weight: 600;
+        }
+
+        .h-scroll-item .info .btn-outline {
+            margin-top: 10px;
+            width: 100%;
+            justify-content: center;
+            display: flex;
+            font-size: 0.7rem;
+            padding: 6px 14px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 4: VENDOR STATS - SPLIT BANNER */
+        /* ============================================================ */
+        .vendor-stats-split {
+            padding: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 350px;
+            background: var(--dark-bg);
+        }
+
+        .stats-split-left {
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stats-split-left .badge {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .stats-split-left h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        .stats-split-left p {
+            color: rgba(245, 237, 245, 0.6);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .stats-split-right {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 30px;
+            gap: 16px;
+        }
+
+        .stats-split-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.3s;
+            cursor: default;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stats-split-item:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        .stats-split-item .number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .stats-split-item .suffix {
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        .stats-split-item .label {
+            color: rgba(245, 237, 245, 0.5);
+            font-size: 0.8rem;
+            margin-top: 4px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 5: VENDOR TESTIMONIALS - FULL WIDTH QUOTES */
+        /* ============================================================ */
+        .vendor-testimonials-full {
+            padding: 80px 0;
+            background: var(--card-bg);
+        }
+
+        .testimonial-full-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+        }
+
+        .testimonial-full-item {
+            padding: 30px 24px;
+            border-radius: 16px;
+            background: var(--light-bg);
+            transition: all 0.4s;
+            box-shadow: 0 4px 12px var(--shadow);
+            position: relative;
+        }
+
+        .testimonial-full-item::before {
+            content: '"';
+            position: absolute;
+            top: 10px;
+            left: 18px;
+            font-size: 3.5rem;
+            color: var(--primary);
+            opacity: 0.15;
+            font-family: Georgia, serif;
+        }
+
+        .testimonial-full-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 40px var(--shadow);
+        }
+
+        .testimonial-full-item .stars {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+        }
+
+        .testimonial-full-item blockquote {
+            font-style: italic;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            line-height: 1.6;
+            color: var(--dark-bg);
+            position: relative;
+            z-index: 1;
+        }
+
+        .testimonial-full-item .author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .testimonial-full-item .author .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--primary);
+        }
+
+        .testimonial-full-item .author .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .testimonial-full-item .author .name {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--dark-bg);
+        }
+
+        .testimonial-full-item .author .role {
+            font-size: 0.65rem;
+            opacity: 0.5;
+            color: var(--dark-bg);
+        }
+
+        /* ============================================================ */
+        /* SECTION 6: VIDEO - VENDOR SPOTLIGHT */
+        /* ============================================================ */
+        .vendor-video-spotlight {
+            padding: 80px 0;
+            background: var(--dark-bg);
+        }
+
+        .vendor-video-spotlight .section-title {
+            color: var(--text-light);
+        }
+
+        .vendor-video-spotlight .section-badge {
+            background: rgba(201, 168, 76, 0.12);
+            color: var(--primary);
+        }
+
+        .vendor-video-spotlight .section-subtitle {
+            color: var(--text-muted);
+        }
+
+        .video-spotlight-wrap {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6);
+            margin-top: 24px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .video-spotlight-wrap video {
+            width: 100%;
+            display: block;
+            background: #000;
+            max-height: 400px;
+            object-fit: cover;
+        }
+
+        .video-spotlight-wrap .play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: rgba(201, 168, 76, 0.92);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--dark-bg);
+            cursor: pointer;
+            border: 4px solid var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .video-spotlight-wrap .play-btn:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            background: var(--primary-light);
+        }
+
+        /* ============================================================ */
+        /* SECTION 7: SERVICE CARDS - GRID (BUTTON ADDED) */
+        /* ============================================================ */
+        .service-cards-grid {
+            padding: 80px 0;
+            background: var(--light-bg);
+        }
+
+        .service-cards-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .service-card-item {
+            background: var(--card-bg);
+            padding: 28px 20px;
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.4s;
+            box-shadow: 0 4px 12px var(--shadow);
+            border: 2px solid transparent;
+        }
+
+        .service-card-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px);
+            box-shadow: 0 16px 36px var(--shadow);
+        }
+
+        .service-card-item .icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .service-card-item h4 {
+            font-size: 1rem;
+            color: var(--dark-bg);
+        }
+
+        .service-card-item p {
+            font-size: 0.8rem;
+            opacity: 0.6;
+            color: var(--dark-bg);
+            margin-top: 2px;
+        }
+
+        .service-card-item .btn-outline {
+            margin-top: 12px;
+            font-size: 0.75rem;
+            padding: 6px 16px;
+            display: inline-block;
+        }
+
+        /* ============================================================ */
+        /* SECTION 8: VENDOR GALLERY - MASONRY STYLE (NO CLICK) */
+        /* ============================================================ */
+        .vendor-gallery-masonry {
+            padding: 80px 0;
+            background: var(--card-bg);
+        }
+
+        .masonry-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .masonry-grid .item {
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 12px var(--shadow);
+            cursor: default;
+            pointer-events: none;
+            aspect-ratio: 1;
+        }
+
+        .masonry-grid .item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.6s;
+        }
+
+        .masonry-grid .item:hover img {
+            transform: scale(1.08);
+        }
+
+        .masonry-grid .item .label {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(45, 26, 51, 0.8);
+            color: var(--text-light);
+            padding: 3px 12px;
+            border-radius: 60px;
+            font-size: 0.55rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            backdrop-filter: blur(4px);
+        }
+
+        .masonry-grid .item:first-child {
+            grid-column: span 2;
+            grid-row: span 2;
+        }
+
+        /* ============================================================ */
+        /* SECTION 9: PARTNER LOGOS - GRID (NO CLICK) */
+        /* ============================================================ */
+        .partner-grid-logos {
+            padding: 60px 0;
+            background: var(--light-bg);
+        }
+
+        .partner-grid-wrap {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .partner-grid-item {
+            text-align: center;
+            padding: 20px;
+            cursor: default;
+            pointer-events: none;
+            transition: all 0.3s;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .partner-grid-item:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px var(--shadow);
+        }
+
+        .partner-grid-item .icon {
+            font-size: 2.2rem;
+            color: var(--primary);
+            opacity: 0.5;
+            transition: 0.3s;
+        }
+
+        .partner-grid-item:hover .icon {
+            opacity: 1;
+            color: var(--primary-light);
+        }
+
+        .partner-grid-item p {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            opacity: 0.5;
+            margin-top: 4px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 10: VENDOR CTA - FULL WIDTH BANNER */
+        /* ============================================================ */
+        .vendor-cta-banner {
+            padding: 80px 0;
+            background: var(--dark-bg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vendor-cta-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(201, 168, 76, 0.05), transparent 60%);
+            animation: rotateBg 30s linear infinite;
+        }
+
+        @keyframes rotateBg {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .cta-banner-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .cta-banner-content .badge {
+            display: inline-block;
+            background: rgba(201, 168, 76, 0.12);
+            color: var(--primary);
+            padding: 6px 18px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .cta-banner-content h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--text-light);
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .cta-banner-content h2 .highlight {
+            color: var(--primary);
+        }
+
+        .cta-banner-content p {
+            color: rgba(245, 237, 245, 0.6);
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .cta-banner-content .cta-buttons {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ============================================================ */
+        /* RESPONSIVE */
+        /* ============================================================ */
+        @media (max-width: 1024px) {
+            .vendor-stats-split {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+            .stats-split-left {
+                padding: 40px 30px;
+                text-align: center;
+            }
+            .testimonial-full-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .masonry-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .masonry-grid .item:first-child {
+                grid-column: span 1;
+                grid-row: span 1;
+            }
+            .partner-grid-wrap {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .h-scroll-item {
+                min-width: 240px;
+            }
+            .service-cards-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .hero-vendors {
+                flex-direction: column;
+                text-align: center;
+                gap: 30px;
+            }
+
+            .hero-vendors-content h1 {
+                font-size: 32px;
+            }
+
+            .hero-vendors-content p {
+                font-size: 16px;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .testimonial-full-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-split-right {
+                grid-template-columns: 1fr 1fr;
+                padding: 20px;
+            }
+
+            .stats-split-item .number {
+                font-size: 2rem;
+            }
+
+            .video-spotlight-wrap .play-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.4rem;
+            }
+
+            .video-spotlight-wrap video {
+                max-height: 280px;
+            }
+
+            .hero-vendors .hero-vendors-content .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .hero-vendors .hero-vendors-content .actions .btn-start,
+            .hero-vendors .hero-vendors-content .actions .btn-outline {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .masonry-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .masonry-grid .item:first-child {
+                grid-column: span 1;
+                grid-row: span 1;
+            }
+            .masonry-grid .item {
+                aspect-ratio: 1;
+            }
+
+            .partner-grid-wrap {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .cta-banner-content h2 {
+                font-size: 2.2rem;
+            }
+
+            .banner-strip-item {
+                padding: 10px 18px;
+            }
+
+            .banner-strip-item .icon {
+                font-size: 1.4rem;
+            }
+
+            .banner-strip-item .info h4 {
+                font-size: 0.8rem;
+            }
+
+            .h-scroll-item {
+                min-width: 200px;
+            }
+
+            .service-cards-4 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-vendors-content h1 {
+                font-size: 26px;
+            }
+
+            .stats-split-right {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                padding: 16px;
+            }
+
+            .stats-split-item {
+                padding: 14px 10px;
+            }
+
+            .stats-split-item .number {
+                font-size: 1.6rem;
+            }
+
+            .video-spotlight-wrap video {
+                max-height: 200px;
+            }
+
+            .video-spotlight-wrap .play-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .masonry-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .masonry-grid .item {
+                aspect-ratio: 1;
+            }
+
+            .partner-grid-wrap {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .partner-grid-item {
+                padding: 14px;
+            }
+
+            .partner-grid-item .icon {
+                font-size: 1.8rem;
+            }
+
+            .cta-banner-content h2 {
+                font-size: 1.8rem;
+            }
+
+            .testimonial-full-item {
+                padding: 20px 18px;
+            }
+
+            .h-scroll-item {
+                min-width: 170px;
+            }
+
+            .banner-strip-item {
+                padding: 8px 14px;
+                gap: 10px;
+            }
+
+            .banner-strip-item .icon {
+                font-size: 1.2rem;
+            }
+
+            .banner-strip-item .info p {
+                display: none;
+            }
+
+            .service-cards-4 {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .service-card-item {
+                padding: 20px 16px;
+            }
+
+            .service-card-item .icon {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER PLACEHOLDER ===== -->
+    <div id="header-placeholder"></div>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 1: HERO - SAME AS PREVIOUS PAGES -->
+    <!-- ============================================================ -->
+    <div class="container">
+        <div class="hero-vendors">
+            <div class="hero-vendors-content anim-fade-left delay-1">
+                <div class="hero-vendors-badge anim-fade-up delay-2"><i class="fas fa-handshake"></i> Trusted Partners</div>
+                <h1>Meet Our <span class="highlight">Vendor</span> Network</h1>
+                <p class="anim-fade-up delay-3">Connect with the best vendors in the industry — from caterers to photographers, we've got you covered.</p>
+                <div class="actions anim-fade-up delay-4" style="display:flex;gap:14px;flex-wrap:wrap;">
+                    <a href="404.html" class="btn-start"><i class="fas fa-search"></i> Find Vendors</a>
+                    <a href="404.html" class="btn-outline"><i class="fas fa-user-plus"></i> Become a Vendor</a>
+                </div>
+            </div>
+            <div class="hero-vendors-image anim-fade-right delay-2">
+                <img src="ep5.webp" alt="Vendor Network">
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: VENDOR TYPES - BANNER STRIP (NO CLICK) -->
+    <!-- ============================================================ -->
+    <section class="vendor-banner-strip">
+        <div class="container">
+            <div class="banner-strip-wrap">
+                <div class="banner-strip-item anim-fade-up delay-1">
+                    <div class="icon"><i class="fas fa-utensils"></i></div>
+                    <div class="info">
+                        <h4>Catering</h4>
+                        <p>200+ Vendors</p>
+                    </div>
+                </div>
+                <div class="banner-strip-item anim-fade-up delay-2">
+                    <div class="icon"><i class="fas fa-camera"></i></div>
+                    <div class="info">
+                        <h4>Photography</h4>
+                        <p>150+ Vendors</p>
+                    </div>
+                </div>
+                <div class="banner-strip-item anim-fade-up delay-3">
+                    <div class="icon"><i class="fas fa-paint-brush"></i></div>
+                    <div class="info">
+                        <h4>Decorators</h4>
+                        <p>120+ Vendors</p>
+                    </div>
+                </div>
+                <div class="banner-strip-item anim-fade-up delay-4">
+                    <div class="icon"><i class="fas fa-music"></i></div>
+                    <div class="info">
+                        <h4>Entertainment</h4>
+                        <p>100+ Vendors</p>
+                    </div>
+                </div>
+                <div class="banner-strip-item anim-fade-up delay-2">
+                    <div class="icon"><i class="fas fa-flower"></i></div>
+                    <div class="info">
+                        <h4>Florists</h4>
+                        <p>90+ Vendors</p>
+                    </div>
+                </div>
+                <div class="banner-strip-item anim-fade-up delay-3">
+                    <div class="icon"><i class="fas fa-car"></i></div>
+                    <div class="info">
+                        <h4>Transport</h4>
+                        <p>70+ Vendors</p>
+                    </div>
+                </div>
+            </div>
+            <div class="common-btn animate-up">
+                <a href="404.html" class="btn-secondary">View All Categories →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: HORIZONTAL SCROLL - VENDOR CARDS -->
+    <!-- ============================================================ -->
+    <section class="vendor-horizontal-scroll" id="h-scroll">
+        <div class="container">
+            <h2 class="section-title anim-fade-up">Featured <span class="highlight">Vendors</span></h2>
+            <p class="section-subtitle anim-fade-up delay-1">Scroll to explore our trusted partners.</p>
+            <div class="h-scroll-track anim-fade-up">
+                <div class="h-scroll-item">
+                    <div class="img-wrap">
+                        <img src="ep6.webp" alt="Catering">
+                        <span class="rating">⭐ 4.9</span>
+                    </div>
+                    <div class="info">
+                        <h4>Gourmet Delights Co.</h4>
+                        <p>Premium catering with exquisite flavors</p>
+                        <span class="category-tag">Catering</span>
+                        <a href="404.html" class="btn-outline">View Profile</a>
+                    </div>
+                </div>
+                <div class="h-scroll-item">
+                    <div class="img-wrap">
+                        <img src="ep7.webp" alt="Photography">
+                        <span class="rating">⭐ 4.8</span>
+                    </div>
+                    <div class="info">
+                        <h4>Moments Captured Studio</h4>
+                        <p>Artistic photography that tells your story</p>
+                        <span class="category-tag">Photography</span>
+                        <a href="404.html" class="btn-outline">View Profile</a>
+                    </div>
+                </div>
+                <div class="h-scroll-item">
+                    <div class="img-wrap">
+                        <img src="ep8.webp" alt="Decor">
+                        <span class="rating">⭐ 4.7</span>
+                    </div>
+                    <div class="info">
+                        <h4>Elegant Spaces Design</h4>
+                        <p>Transforming venues with stunning decor</p>
+                        <span class="category-tag">Decor</span>
+                        <a href="404.html" class="btn-outline">View Profile</a>
+                    </div>
+                </div>
+                <div class="h-scroll-item">
+                    <div class="img-wrap">
+                        <img src="ep9.webp" alt="Florist">
+                        <span class="rating">⭐ 4.6</span>
+                    </div>
+                    <div class="info">
+                        <h4>Blooms & Petals</h4>
+                        <p>Stunning floral arrangements</p>
+                        <span class="category-tag">Florist</span>
+                        <a href="404.html" class="btn-outline">View Profile</a>
+                    </div>
+                </div>
+                <div class="h-scroll-item">
+                    <div class="img-wrap">
+                        <img src="ep10.webp" alt="Entertainment">
+                        <span class="rating">⭐ 4.8</span>
+                    </div>
+                    <div class="info">
+                        <h4>Melody Events</h4>
+                        <p>Live music and entertainment</p>
+                        <span class="category-tag">Entertainment</span>
+                        <a href="404.html" class="btn-outline">View Profile</a>
+                    </div>
+                </div>
+            </div>
+            <div class="common-btn animate-up">
+                <a href="404.html" class="btn-secondary">View All Vendors →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: VENDOR STATS - SPLIT BANNER -->
+    <!-- ============================================================ -->
+    <section class="vendor-stats-split">
+        <div class="stats-split-left anim-fade-left delay-1">
+            <span class="badge">✦ Vendor Network</span>
+            <h2>Our <span style="color:var(--primary);">Community</span> by Numbers</h2>
+            <p>Connecting you with the best vendors in the industry.</p>
+        </div>
+        <div class="stats-split-right">
+            <div class="stats-split-item anim-fade-up delay-1">
+                <div><span class="number" id="vendorStat1">0</span><span class="suffix">+</span></div>
+                <div class="label">Trusted Vendors</div>
+            </div>
+            <div class="stats-split-item anim-fade-up delay-2">
+                <div><span class="number" id="vendorStat2">0</span><span class="suffix">★</span></div>
+                <div class="label">Average Rating</div>
+            </div>
+            <div class="stats-split-item anim-fade-up delay-3">
+                <div><span class="number" id="vendorStat3">0</span><span class="suffix">+</span></div>
+                <div class="label">Events Delivered</div>
+            </div>
+            <div class="stats-split-item anim-fade-up delay-4">
+                <div><span class="number" id="vendorStat4">0</span><span class="suffix">+</span></div>
+                <div class="label">Cities Covered</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: VENDOR TESTIMONIALS - FULL WIDTH QUOTES -->
+    <!-- ============================================================ -->
+    <section class="vendor-testimonials-full">
+        <div class="container">
+            <h2 class="section-title anim-fade-up">What Clients <span class="highlight">Say</span></h2>
+            <p class="section-subtitle anim-fade-up delay-1">Real reviews from clients who worked with our vendors.</p>
+            <div class="testimonial-full-grid">
+                <div class="testimonial-full-item anim-fade-left delay-1">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <blockquote>The catering was absolutely phenomenal! Our guests couldn't stop raving.</blockquote>
+                    <div class="author">
+                        <div class="avatar"><img src="ep1.webp" alt=""></div>
+                        <div><div class="name">Jennifer Lee</div><div class="role">Wedding Client</div></div>
+                    </div>
+                </div>
+                <div class="testimonial-full-item anim-zoom delay-2">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <blockquote>Our photographer captured every magical moment perfectly.</blockquote>
+                    <div class="author">
+                        <div class="avatar"><img src="ep2.webp" alt=""></div>
+                        <div><div class="name">Mark Thompson</div><div class="role">Gala Client</div></div>
+                    </div>
+                </div>
+                <div class="testimonial-full-item anim-fade-right delay-3">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <blockquote>The decor team transformed our venue into a dreamscape.</blockquote>
+                    <div class="author">
+                        <div class="avatar"><img src="ep3.webp" alt=""></div>
+                        <div><div class="name">Sarah & Mike</div><div class="role">Wedding Couple</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="common-btn animate-up">
+                <a href="404.html" class="btn-secondary">Read More Reviews →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: VIDEO - VENDOR SPOTLIGHT -->
+    <!-- ============================================================ -->
+    <section class="vendor-video-spotlight">
+        <div class="container">
+            <div class="text-center anim-fade-up">
+                <span class="section-badge"><i class="fas fa-video"></i> Vendor Stories</span>
+                <h2 class="section-title">Meet Our <span class="highlight">Vendors</span></h2>
+                <p class="section-subtitle">Hear from our trusted partners about their craft.</p>
+            </div>
+            <div class="video-spotlight-wrap anim-zoom">
+                <video id="vendorVideo" poster="ep4.webp">
+                    <source src="epv2.mp4" type="video/mp4">
+                </video>
+                <div class="play-btn" id="vendorVideoPlay"><i class="fas fa-play"></i></div>
+            </div>
+            <div class="common-btn animate-up">
+                <a href="404.html" class="btn-secondary">Watch More Stories →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: SERVICE CARDS - GRID (BUTTON ADDED) -->
+    <!-- ============================================================ -->
+    <section class="service-cards-grid">
+        <div class="container">
+            <h2 class="section-title anim-fade-up">Vendor <span class="highlight">Services</span></h2>
+            <p class="section-subtitle anim-fade-up delay-1">From planning to execution, we've got you covered.</p>
+            <div class="service-cards-4">
+                <div class="service-card-item anim-fade-up delay-1">
+                    <div class="icon"><i class="fas fa-utensils"></i></div>
+                    <h4>Catering</h4>
+                    <p>Exquisite dining experiences</p>
+                    <a href="404.html" class="btn-outline">Learn More</a>
+                </div>
+                <div class="service-card-item anim-fade-up delay-2">
+                    <div class="icon"><i class="fas fa-camera"></i></div>
+                    <h4>Photography</h4>
+                    <p>Memorable moments captured</p>
+                    <a href="404.html" class="btn-outline">Learn More</a>
+                </div>
+                <div class="service-card-item anim-fade-up delay-3">
+                    <div class="icon"><i class="fas fa-music"></i></div>
+                    <h4>Entertainment</h4>
+                    <p>Live performances & DJs</p>
+                    <a href="404.html" class="btn-outline">Learn More</a>
+                </div>
+                <div class="service-card-item anim-fade-up delay-4">
+                    <div class="icon"><i class="fas fa-utensils"></i></div>
+                    <h4>Floral Design</h4>
+                    <p>Stunning arrangements</p>
+                    <a href="404.html" class="btn-outline">Learn More</a>
+                </div>
+            </div>
+            <div class="common-btn animate-up">
+                <a href="404.html" class="btn-secondary">View All Services →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 8: VENDOR GALLERY - MASONRY STYLE (NO CLICK) -->
+    <!-- ============================================================ -->
+    <section class="vendor-gallery-masonry">
+        <div class="container">
+            <h2 class="section-title anim-fade-up">Vendor <span class="highlight">Portfolio</span></h2>
+            <p class="section-subtitle anim-fade-up delay-1">See the incredible work of our vendor partners.</p>
+            <div class="masonry-grid">
+                <div class="item anim-zoom delay-1"><img src="ec1.webp" alt="Catering"><span class="label">✦ Catering</span></div>
+                <div class="item anim-fade-up delay-2"><img src="eb1.webp" alt="Photography"><span class="label">✦ Photography</span></div>
+                <div class="item anim-fade-up delay-3"><img src="ep1.webp" alt="Decor"><span class="label">✦ Decor</span></div>
+                <div class="item anim-fade-up delay-4"><img src="ec2.webp" alt="Florist"><span class="label">✦ Florist</span></div>
+                <div class="item anim-zoom delay-2"><img src="eb2.webp" alt="Entertainment"><span class="label">✦ Entertainment</span></div>
+            </div>
+            <div class="common-btn animate-up">
+                <a href="404.html" class="btn-secondary">View Full Portfolio →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 9: PARTNER LOGOS - GRID (NO CLICK) -->
+    <!-- ============================================================ -->
+    <section class="partner-grid-logos">
+        <div class="container">
+            <h2 class="section-title anim-fade-up">Trusted <span class="highlight">Partners</span></h2>
+            <p class="section-subtitle anim-fade-up delay-1">Brands that trust our vendor network.</p>
+            <div class="partner-grid-wrap">
+                <div class="partner-grid-item anim-fade-up delay-1">
+                    <div class="icon"><i class="fas fa-crown"></i></div>
+                    <p>Luxe Events</p>
+                </div>
+                <div class="partner-grid-item anim-fade-up delay-2">
+                    <div class="icon"><i class="fas fa-globe"></i></div>
+                    <p>Global Corp</p>
+                </div>
+                <div class="partner-grid-item anim-fade-up delay-3">
+                    <div class="icon"><i class="fas fa-building"></i></div>
+                    <p>Summit Group</p>
+                </div>
+                <div class="partner-grid-item anim-fade-up delay-4">
+                    <div class="icon"><i class="fas fa-star"></i></div>
+                    <p>Elite Events</p>
+                </div>
+            </div>
+            <div class="common-btn animate-up">
+                <a href="404.html" class="btn-secondary">View All Partners →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 10: VENDOR CTA - FULL WIDTH BANNER -->
+    <!-- ============================================================ -->
+    <section class="vendor-cta-banner" id="contact">
+        <div class="container">
+            <div class="cta-banner-content anim-fade-up">
+                <span class="badge">✦ Join Our Network</span>
+                <h2>Become a <span class="highlight">Vendor</span> Today</h2>
+                <p>Join our network of trusted professionals and grow your business with us. Reach thousands of potential clients.</p>
+                <div class="cta-buttons">
+                    <a href="404.html" class="btn-start"><i class="fas fa-arrow-right"></i> Apply Now</a>
+                    <a href="404.html" class="btn-outline" style="color:var(--text-light);border-color:rgba(255,255,255,0.2);"><i class="fas fa-phone"></i> Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER PLACEHOLDER ===== -->
+    <div id="footer-placeholder"></div>
+
+    <script>
+        // ============================================================
+        // LOAD HEADER AND FOOTER
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('header.html')
+                .then(response => {
+                    if (!response.ok) throw new Error('Header not found');
+                    return response.text();
+                })
+                .then(data => {
+                    document.getElementById('header-placeholder').innerHTML = data;
+                    setTimeout(() => {
+                        const links = document.querySelectorAll('.nav-links a, .mobile-nav-link');
+                        links.forEach(link => {
+                            if (link.getAttribute('href') === 'vendors.html' || 
+                                link.textContent.trim() === 'Vendors') {
+                                link.classList.add('active');
+                            }
+                        });
+                        if (typeof initHeaderFunctions === 'function') {
+                            initHeaderFunctions();
+                        } else {
+                            setupHamburgerMenu();
+                        }
+                    }, 100);
+                })
+                .catch(error => {
+                    console.error('Error loading header:', error);
+                    document.getElementById('header-placeholder').innerHTML = 
+                        '<div style="background:#2d1a33; color:#c9a84c; padding:20px; text-align:center; border-bottom:3px solid #c9a84c;">Header failed to load</div>';
+                });
+
+            fetch('footer.html')
+                .then(response => {
+                    if (!response.ok) throw new Error('Footer not found');
+                    return response.text();
+                })
+                .then(data => {
+                    document.getElementById('footer-placeholder').innerHTML = data;
+                })
+                .catch(error => {
+                    console.error('Error loading footer:', error);
+                    document.getElementById('footer-placeholder').innerHTML = 
+                        '<div style="background:#2d1a33; color:#a0aec0; padding:20px; text-align:center; border-top:3px solid #c9a84c;">Footer failed to load</div>';
+                });
+        });
+
+        // ============================================================
+        // HAMBURGER MENU SETUP
+        // ============================================================
+        function setupHamburgerMenu() {
+            const hamburgerBtn = document.getElementById('hamburgerBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+
+            if (hamburgerBtn && mobileMenu) {
+                hamburgerBtn.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                    mobileMenu.classList.toggle('active');
+                    document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
+                });
+
+                mobileMenu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', function() {
+                        hamburgerBtn.classList.remove('active');
+                        mobileMenu.classList.remove('active');
+                        document.body.style.overflow = '';
+                    });
+                });
+            }
+
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    if (hamburgerBtn && mobileMenu) {
+                        hamburgerBtn.classList.remove('active');
+                        mobileMenu.classList.remove('active');
+                        document.body.style.overflow = '';
+                    }
+                }
+            });
+        }
+
+        // ============================================================
+        // VIDEO PLAYER
+        // ============================================================
+        const video = document.getElementById('vendorVideo');
+        const playBtn = document.getElementById('vendorVideoPlay');
+
+        if (playBtn && video) {
+            playBtn.addEventListener('click', function() {
+                if (video.paused) {
+                    video.play();
+                    this.innerHTML = '<i class="fas fa-pause"></i>';
+                } else {
+                    video.pause();
+                    this.innerHTML = '<i class="fas fa-play"></i>';
+                }
+            });
+
+            video.addEventListener('ended', function() {
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            });
+        }
+
+        // ============================================================
+        // SCROLL ANIMATIONS
+        // ============================================================
+        const animatedElements = document.querySelectorAll('.anim-fade-up, .anim-fade-left, .anim-fade-right, .anim-zoom, .anim-slide-up, .anim-flip, .anim-bounce, .anim-rotate, .anim-skew, .anim-blur, .anim-pulse');
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        animatedElements.forEach(el => {
+            scrollObserver.observe(el);
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight - 80) {
+                el.classList.add('visible');
+            }
+        });
+
+        // ============================================================
+        // COUNTING ANIMATION FOR STATS
+        // ============================================================
+        function animateNumber(element, start, end, duration, suffix) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const current = Math.floor(progress * (end - start) + start);
+                element.textContent = current.toLocaleString() + suffix;
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateNumber(document.getElementById('vendorStat1'), 0, 500, 2000, '');
+                    animateNumber(document.getElementById('vendorStat2'), 0, 49, 2000, '');
+                    animateNumber(document.getElementById('vendorStat3'), 0, 2500, 2000, '');
+                    animateNumber(document.getElementById('vendorStat4'), 0, 30, 2000, '');
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        const statsSection = document.querySelector('.vendor-stats-split');
+        if (statsSection) statsObserver.observe(statsSection);
+
+        // ============================================================
+        // ALL BUTTONS GO TO 404
+        // ============================================================
+        document.querySelectorAll('a[href="404.html"]').forEach(a => {
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = '404.html';
+            });
+        });
+
+        console.log('✨ Vendors page loaded successfully');
+    </script>
+</body>
+</html>

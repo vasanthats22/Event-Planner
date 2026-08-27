@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Event Planner-Venues</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', system-ui, sans-serif;
+            background: #faf5fa;
+            color: #2d1a33;
+            line-height: 1.5;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            overflow-x: hidden;
+        }
+
+        /* ===== ANIMATION CLASSES ===== */
+        .anim-fade-up, .anim-fade-left, .anim-fade-right, .anim-zoom, .anim-slide-up, .anim-flip, .anim-bounce, .anim-rotate, .anim-skew, .anim-blur {
+            opacity: 0;
+            transition: all 0.9s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .anim-fade-up { transform: translateY(60px); }
+        .anim-fade-left { transform: translateX(-70px); }
+        .anim-fade-right { transform: translateX(70px); }
+        .anim-zoom { transform: scale(0.7); }
+        .anim-slide-up { transform: translateY(80px); }
+        .anim-flip { transform: rotateY(90deg); }
+        .anim-bounce { transform: scale(0.5); }
+        .anim-rotate { transform: rotate(-15deg) scale(0.8); }
+        .anim-skew { transform: skewX(-20deg) scale(0.8); }
+        .anim-blur { filter: blur(10px); transform: scale(0.9); }
+        
+        .visible {
+            opacity: 1;
+            transform: translateX(0) translateY(0) scale(1) rotateY(0deg) rotate(0deg) skewX(0deg);
+            filter: blur(0);
+        }
+
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+        .delay-4 { transition-delay: 0.4s; }
+        .delay-5 { transition-delay: 0.5s; }
+
+        /* ===== COLOR VARIABLES ===== */
+        :root {
+            --primary: #c9a84c;
+            --primary-dark: #b8923a;
+            --primary-light: #dbbf7a;
+            --dark-bg: #2d1a33;
+            --dark-secondary: #4a2d5a;
+            --light-bg: #faf5fa;
+            --card-bg: #ffffff;
+            --text-dark: #2d1a33;
+            --text-light: #f5edf5;
+            --text-muted: #c9b0d1;
+            --border-color: #5a3d68;
+            --shadow: rgba(45, 26, 51, 0.15);
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--dark-bg);
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(201, 168, 76, 0.3);
+        }
+
+        .btn-outline {
+            display: inline-block;
+            background: transparent;
+            color: var(--dark-bg);
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .btn-outline:hover {
+            background: var(--border-color);
+            color: var(--text-light);
+            transform: translateY(-3px);
+        }
+
+        .btn-start {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--dark-bg);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-start:hover {
+            background: var(--primary-light);
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(201, 168, 76, 0.3);
+        }
+
+        .btn-secondary {
+            display: inline-block;
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 12px 32px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: var(--dark-bg);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(201, 168, 76, 0.2);
+        }
+
+        .highlight {
+            color: var(--primary);
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 16px;
+            color: var(--text-dark);
+        }
+
+        .section-title .highlight {
+            color: var(--primary);
+        }
+
+        .section-badge {
+            background: rgba(201, 168, 76, 0.12);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 60px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.05rem;
+            color: #7a5a8a;
+            max-width: 600px;
+            margin: -10px auto 40px;
+            line-height: 1.6;
+        }
+
+        .text-center { text-align: center; }
+
+        #header-placeholder {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        #footer-placeholder {
+            margin-top: 40px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 1: HERO - SAME AS PREVIOUS PAGES */
+        /* ============================================================ */
+        .hero-venues {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+            padding: 60px 0 40px;
+            flex-wrap: wrap;
+            min-height: 80vh;
+        }
+
+        .hero-venues-content {
+            flex: 1;
+        }
+
+        .hero-venues-badge {
+            background: rgba(201, 168, 76, 0.12);
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 60px;
+            margin-bottom: 24px;
+        }
+
+        .hero-venues-content h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            color: var(--dark-bg);
+        }
+
+        .hero-venues-content p {
+            font-size: 18px;
+            color: #7a5a8a;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .hero-venues-image {
+            flex: 1;
+            text-align: center;
+        }
+
+        .hero-venues-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 24px;
+            box-shadow: 0 8px 24px var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .hero-venues-image img:hover {
+            transform: scale(1.02);
+        }
+
+        /* ============================================================ */
+        /* SECTION 2: VENUE TYPES - IMAGE CARDS (NO CLICK) */
+        /* ============================================================ */
+        .venue-image-cards {
+            padding: 80px 0;
+            background: var(--light-bg);
+        }
+
+        .image-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .image-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 12px var(--shadow);
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .image-card .img-wrap {
+            height: 160px;
+            overflow: hidden;
+        }
+
+        .image-card .img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .image-card:hover .img-wrap img {
+            transform: scale(1.06);
+        }
+
+        .image-card .info {
+            padding: 16px 18px 20px;
+            text-align: center;
+        }
+
+        .image-card .info h4 {
+            font-size: 1.05rem;
+            color: var(--dark-bg);
+        }
+
+        .image-card .info p {
+            font-size: 0.8rem;
+            opacity: 0.6;
+            color: var(--dark-bg);
+        }
+
+        .image-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 16px 40px var(--shadow);
+        }
+
+        /* ============================================================ */
+        /* SECTION 3: VENUE SHOWCASE - SIDEWAYS SCROLL */
+        /* ============================================================ */
+        .venue-side-scroll {
+            padding: 80px 0;
+            background: var(--card-bg);
+        }
+
+        .side-track {
+            display: flex;
+            gap: 24px;
+            overflow-x: auto;
+            padding: 20px 4px 30px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .side-track::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .side-track::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .side-track::-webkit-scrollbar-track {
+            background: rgba(45, 26, 51, 0.06);
+            border-radius: 10px;
+        }
+
+        .side-item {
+            min-width: 280px;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px var(--shadow);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .side-item:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 12px 36px var(--shadow);
+        }
+
+        .side-item .img-wrap {
+            height: 170px;
+            overflow: hidden;
+        }
+
+        .side-item .img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .side-item:hover .img-wrap img {
+            transform: scale(1.06);
+        }
+
+        .side-item .info {
+            padding: 16px 18px 20px;
+        }
+
+        .side-item .info h4 {
+            font-size: 1rem;
+            color: var(--dark-bg);
+        }
+
+        .side-item .info p {
+            font-size: 0.78rem;
+            opacity: 0.6;
+            color: var(--dark-bg);
+        }
+
+        .side-item .info .tag {
+            display: inline-block;
+            margin-top: 4px;
+            background: rgba(201, 168, 76, 0.08);
+            color: var(--primary);
+            padding: 2px 12px;
+            border-radius: 60px;
+            font-size: 0.6rem;
+            font-weight: 600;
+        }
+
+        .side-item .info .btn-outline {
+            margin-top: 10px;
+            width: 100%;
+            justify-content: center;
+            display: flex;
+            font-size: 0.75rem;
+            padding: 8px 16px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 4: VENUE STATS - DIAMOND SHAPES */
+        /* ============================================================ */
+        .venue-diamond-stats {
+            padding: 80px 0;
+            background: linear-gradient(135deg, var(--dark-bg), var(--dark-secondary));
+        }
+
+        .venue-diamond-stats .section-title {
+            color: var(--text-light);
+        }
+
+        .venue-diamond-stats .section-subtitle {
+            color: var(--text-muted);
+        }
+
+        .diamond-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .diamond-item {
+            text-align: center;
+            padding: 20px;
+            cursor: default;
+        }
+
+        .diamond-item .diamond-shape {
+            width: 110px;
+            height: 110px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid var(--primary);
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            flex-direction: column;
+            transition: all 0.4s;
+        }
+
+        .diamond-item:hover .diamond-shape {
+            transform: rotate(45deg) scale(1.08);
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 0 30px rgba(201, 168, 76, 0.1);
+        }
+
+        .diamond-item .diamond-shape .number {
+            transform: rotate(-45deg);
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .diamond-item .diamond-shape .suffix {
+            transform: rotate(-45deg);
+            font-size: 0.7rem;
+            color: var(--primary);
+        }
+
+        .diamond-item .label {
+            color: rgba(245, 237, 245, 0.6);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 5: VENUE SPLIT BANNER */
+        /* ============================================================ */
+        .venue-alt-banner {
+            padding: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 380px;
+        }
+
+        .venue-alt-banner .banner-image {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .venue-alt-banner .banner-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .venue-alt-banner .banner-image:hover img {
+            transform: scale(1.03);
+        }
+
+        .venue-alt-banner .banner-image .tag {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            background: rgba(45, 26, 51, 0.8);
+            color: var(--text-light);
+            padding: 6px 18px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .venue-alt-banner .banner-content {
+            padding: 45px 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: var(--card-bg);
+        }
+
+        .venue-alt-banner .banner-content .badge {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .venue-alt-banner .banner-content h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 10px;
+            color: var(--dark-bg);
+        }
+
+        .venue-alt-banner .banner-content p {
+            opacity: 0.7;
+            line-height: 1.7;
+            margin-bottom: 18px;
+            color: var(--dark-bg);
+        }
+
+        /* ============================================================ */
+        /* SECTION 6: VIDEO VENUE TOUR */
+        /* ============================================================ */
+        .venue-video-showreel {
+            padding: 80px 0;
+            background: var(--dark-bg);
+        }
+
+        .venue-video-showreel .section-title {
+            color: var(--text-light);
+        }
+
+        .venue-video-showreel .section-badge {
+            background: rgba(201, 168, 76, 0.12);
+            color: var(--primary);
+        }
+
+        .venue-video-showreel-wrap {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6);
+            margin-top: 24px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .venue-video-showreel-wrap video {
+            width: 100%;
+            display: block;
+            background: #000;
+            max-height: 400px;
+            object-fit: cover;
+        }
+
+        .venue-video-showreel-wrap .play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: rgba(201, 168, 76, 0.92);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--dark-bg);
+            cursor: pointer;
+            border: 4px solid var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .venue-video-showreel-wrap .play-btn:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            background: var(--primary-light);
+        }
+
+        /* ============================================================ */
+        /* SECTION 7: VENUE TESTIMONIALS - QUOTE CARDS */
+        /* ============================================================ */
+        .venue-quote-cards {
+            padding: 80px 0;
+            background: var(--card-bg);
+        }
+
+        .quotes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .quote-card {
+            padding: 26px;
+            border-radius: 16px;
+            background: var(--light-bg);
+            transition: all 0.4s;
+            box-shadow: 0 4px 12px var(--shadow);
+            border-right: 4px solid transparent;
+        }
+
+        .quote-card:hover {
+            border-right-color: var(--primary);
+            transform: translateY(-8px);
+            box-shadow: 0 16px 40px var(--shadow);
+        }
+
+        .quote-card .stars {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .quote-card blockquote {
+            font-style: italic;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            line-height: 1.6;
+            color: var(--dark-bg);
+        }
+
+        .quote-card .author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .quote-card .author .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--primary);
+        }
+
+        .quote-card .author .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .quote-card .author .name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--dark-bg);
+        }
+
+        .quote-card .author .role {
+            font-size: 0.7rem;
+            opacity: 0.5;
+            color: var(--dark-bg);
+        }
+
+        /* ============================================================ */
+        /* SECTION 8: VENUE AMENITIES - GRID (NO CLICK) */
+        /* ============================================================ */
+        .venue-amenities-grid {
+            padding: 80px 0;
+            background: var(--light-bg);
+        }
+
+        .amenities-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .amenity-grid-item {
+            background: var(--card-bg);
+            padding: 28px 20px;
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.4s;
+            box-shadow: 0 4px 12px var(--shadow);
+            cursor: default;
+            pointer-events: none;
+            border: 2px solid transparent;
+        }
+
+        .amenity-grid-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px);
+            box-shadow: 0 16px 36px var(--shadow);
+        }
+
+        .amenity-grid-item .icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .amenity-grid-item h4 {
+            font-size: 1rem;
+            color: var(--dark-bg);
+        }
+
+        .amenity-grid-item p {
+            font-size: 0.8rem;
+            opacity: 0.6;
+            color: var(--dark-bg);
+            margin-top: 2px;
+        }
+
+        /* ============================================================ */
+        /* SECTION 9: VENUE GALLERY - PHOTO GRID (NO CLICK) */
+        /* ============================================================ */
+        .venue-photo-grid {
+            padding: 80px 0;
+            background: var(--card-bg);
+        }
+
+        .photo-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .photo-grid-4 .item {
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 12px var(--shadow);
+            cursor: default;
+            pointer-events: none;
+            aspect-ratio: 1;
+        }
+
+        .photo-grid-4 .item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.6s;
+        }
+
+        .photo-grid-4 .item:hover img {
+            transform: scale(1.08);
+        }
+
+        .photo-grid-4 .item .label {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(45, 26, 51, 0.8);
+            color: var(--text-light);
+            padding: 3px 12px;
+            border-radius: 60px;
+            font-size: 0.55rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            backdrop-filter: blur(4px);
+        }
+
+        .photo-grid-4 .item:first-child {
+            grid-column: span 2;
+            grid-row: span 2;
+        }
+
+        /* ============================================================ */
+        /* SECTION 10: VENUE LOCATIONS - ICON CARDS */
+        /* ============================================================ */
+        .venue-icon-locations {
+            padding: 80px 0;
+            background: var(--light-bg);
+        }
+
+        .icon-locations-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .icon-location-item {
+            background: var(--card-bg);
+            padding: 32px 24px;
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.4s;
+            cursor: default;
+            box-shadow: 0 4px 12px var(--shadow);
+            border: 2px solid transparent;
+        }
+
+        .icon-location-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 16px 40px var(--shadow);
+        }
+
+        .icon-location-item .icon {
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .icon-location-item h4 {
+            font-size: 1.1rem;
+            color: var(--dark-bg);
+        }
+
+        .icon-location-item p {
+            font-size: 0.8rem;
+            opacity: 0.6;
+            color: var(--dark-bg);
+        }
+
+        .icon-location-item .count {
+            display: inline-block;
+            margin-top: 8px;
+            background: var(--primary);
+            color: var(--dark-bg);
+            padding: 2px 16px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        /* ============================================================ */
+        /* RESPONSIVE */
+        /* ============================================================ */
+        @media (max-width: 1024px) {
+            .image-cards-grid,
+            .diamond-grid,
+            .quotes-grid,
+            .amenities-grid-4,
+            .icon-locations-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .venue-alt-banner {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+            .venue-alt-banner .banner-image {
+                height: 280px;
+            }
+            .venue-alt-banner .banner-content {
+                padding: 35px 25px;
+            }
+            .photo-grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .photo-grid-4 .item:first-child {
+                grid-column: span 1;
+                grid-row: span 1;
+            }
+            .side-item {
+                min-width: 220px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .hero-venues {
+                flex-direction: column;
+                text-align: center;
+                gap: 30px;
+            }
+
+            .hero-venues-content h1 {
+                font-size: 32px;
+            }
+
+            .hero-venues-content p {
+                font-size: 16px;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .image-cards-grid,
+            .diamond-grid,
+            .quotes-grid,
+            .amenities-grid-4,
+            .icon-locations-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .image-card .img-wrap {
+                height: 200px;
+            }
+
+            .diamond-item .diamond-shape {
+                width: 90px;
+                height: 90px;
+            }
+
+            .diamond-item .diamond-shape .number {
+                font-size: 1.4rem;
+            }
+
+            .venue-video-showreel-wrap .play-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.4rem;
+            }
+
+            .venue-video-showreel-wrap video {
+                max-height: 280px;
+            }
+
+            .hero-venues .hero-venues-content .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .hero-venues .hero-venues-content .actions .btn-start,
+            .hero-venues .hero-venues-content .actions .btn-outline {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .venue-alt-banner .banner-content h2 {
+                font-size: 1.6rem;
+            }
+
+            .side-item {
+                min-width: 180px;
+            }
+
+            .photo-grid-4 {
+                grid-template-columns: 1fr 1fr;
+            }
+            .photo-grid-4 .item:first-child {
+                grid-column: span 1;
+                grid-row: span 1;
+            }
+            .photo-grid-4 .item {
+                aspect-ratio: 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-venues-content h1 {
+                font-size: 26px;
+            }
+
+            .image-card .img-wrap {
+                height: 180px;
+            }
+
+            .diamond-item .diamond-shape {
+                width: 70px;
+                height: 70px;
+            }
+
+            .diamond-item .diamond-shape .number {
+                font-size: 1.1rem;
+            }
+
+            .venue-video-showreel-wrap video {
+                max-height: 200px;
+            }
+
+            .venue-video-showreel-wrap .play-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .diamond-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+
+            .icon-locations-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .side-item {
+                min-width: 150px;
+            }
+
+            .venue-alt-banner .banner-content {
+                padding: 25px 18px;
+            }
+
+            .venue-alt-banner .banner-content h2 {
+                font-size: 1.3rem;
+            }
+
+            .photo-grid-4 {
+                grid-template-columns: 1fr 1fr;
+            }
+            .photo-grid-4 .item {
+                aspect-ratio: 1;
+            }
+
+            .amenities-grid-4 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER PLACEHOLDER ===== -->
+    <div id="header-placeholder"></div>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 1: HERO - SAME AS PREVIOUS PAGES -->
+    <!-- ============================================================ -->
+    <div class="container">
+        <div class="hero-venues">
+            <div class="hero-venues-content anim-fade-left delay-1">
+                <div class="hero-venues-badge anim-fade-up delay-2"><i class="fas fa-map-marker-alt"></i> Premier Venues</div>
+                <h1>Discover <span class="highlight">Extraordinary</span> Spaces</h1>
+                <p class="anim-fade-up delay-3">From stunning ballrooms to intimate gardens — find the perfect venue that brings your vision to life.</p>
+                <div class="actions anim-fade-up delay-4" style="display:flex;gap:14px;flex-wrap:wrap;">
+                    <a href="404.html" class="btn-start"><i class="fas fa-search"></i> Explore Venues</a>
+                    <a href="404.html" class="btn-outline"><i class="fas fa-calendar-check"></i> Book Now</a>
+                </div>
+            </div>
+            <div class="hero-venues-image anim-fade-right delay-2">
+                <img src="ec1.webp" alt="Venue Showcase">
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: VENUE TYPES - IMAGE CARDS (NO CLICK) -->
+    <!-- ============================================================ -->
+    <section class="venue-image-cards">
+        <div class="container">
+            <h2 class="section-title anim-fade-up">Venue <span class="highlight">Types</span></h2>
+            <p class="section-subtitle anim-fade-up delay-1">Choose from our diverse collection of spaces.</p>
+            <div class="image-cards-grid">
+                <div class="image-card anim-fade-up delay-1">
+                    <div class="img-wrap"><img src="eb1.webp" alt="Ballroom"></div>
+                    <div class="info">
+                        <h4>Ballrooms</h4>
+                        <p>Grand spaces for elegant affairs</p>
+                    </div>
+                </div>
+                <div class="image-card anim-fade-up delay-2">
+                    <div class="img-wrap"><img src="eb2.webp" alt="Garden"></div>
+                    <div class="info">
+                        <h4>Gardens</h4>
+                        <p>Lush outdoor settings</p>
+                    </div>
+                </div>
+                <div class="image-card anim-fade-up delay-3">
+                    <div class="img-wrap"><img src="ep1.webp" alt="Beach"></div>
+                    <div class="info">
+                        <h4>Beachfront</h4>
+                        <p>Stunning ocean views</p>
+                    </div>
+                </div>
+                <div class="image-card anim-fade-up delay-4">
+                    <div class="img-wrap"><img src="ep2.webp" alt="Mountain"></div>
+                    <div class="info">
+                        <h4>Mountain</h4>
+                        <p>Scenic mountain retreats</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: VENUE SHOWCASE - SIDEWAYS SCROLL -->
+    <!-- ============================================================ -->
+    <section class="venue-side-scroll" id="side-scroll">
+        <div class="container">
+            <h2 class="section-title anim-fade-up">Featured <span class="highlight">Venues</span></h2>
+            <p class="section-subtitle anim-fade-up delay-1">Scroll to explore our handpicked spaces.</p>
+            <div class="side-track anim-fade-up">
+                <div class="side-item">
+                    <div class="img-wrap"><img src="ep3.webp" alt="Ballroom"></div>
+                    <div class="info">
+                        <h4>Grand Royal Ballroom</h4>
+                        <p>Elegant space with crystal chandeliers</p>
+                        <span class="tag">500 guests</span>
+                        <a href="404.html" class="btn-outline">View Venue</a>
+                    </div>
+                </div>
+                <div class="side-item">
+                    <div class="img-wrap"><img src="ep4.webp" alt="Garden"></div>
+                    <div class="info">
+                        <h4>Secret Garden Estate</h4>
+                        <p>Lush gardens with waterfall</p>
+                        <span class="tag">200 guests</span>
+                        <a href="404.html" class="btn-outline">View Venue</a>
+                    </div>
+                </div>
+                <div class="side-item">
+                    <div class="img-wrap"><img src="ep5.webp" alt="Beach"></div>
+                    <div class="info">
+                        <h4>Azure Beach Resort</h4>
+                        <p>Stunning oceanfront location</p>
+                        <span class="tag">300 guests</span>
+                        <a href="404.html" class="btn-outline">View Venue</a>
+                    </div>
+                </div>
+                <div class="side-item">
+                    <div class="img-wrap"><img src="ep6.webp" alt="Terrace"></div>
+                    <div class="info">
+                        <h4>Skyline Terrace</h4>
+                        <p>Rooftop venue with city views</p>
+                        <span class="tag">150 guests</span>
+                        <a href="404.html" class="btn-outline">View Venue</a>
+                    </div>
+                </div>
+                <div class="side-item">
+                    <div class="img-wrap"><img src="ep7.webp" alt="Lobby"></div>
+                    <div class="info">
+                        <h4>Grand Lobby Hall</h4>
+                        <p>Historic venue with grand architecture</p>
+                        <span class="tag">400 guests</span>
+                        <a href="404.html" class="btn-outline">View Venue</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: VENUE STATS - DIAMOND SHAPES -->
+    <!-- ============================================================ -->
+    <section class="venue-diamond-stats">
+        <div class="container">
+            <h2 class="section-title anim-fade-up">Venue <span class="highlight">Network</span></h2>
+            <p class="section-subtitle anim-fade-up delay-1">Our venue community by the numbers.</p>
+            <div class="diamond-grid">
+                <div class="diamond-item anim-fade-up delay-1">
+                    <div class="diamond-shape">
+                        <div class="number" id="venueStat1">0</div>
+                        <div class="suffix">+</div>
+                    </div>
+                    <div class="label">Premium Venues</div>
+                </div>
+                <div class="diamond-item anim-fade-up delay-2">
+                    <div class="diamond-shape">
+                        <div class="number" id="venueStat2">0</div>
+                        <div class="suffix">★</div>
+                    </div>
+                    <div class="label">Average Rating</div>
+                </div>
+                <div class="diamond-item anim-fade-up delay-3">
+                    <div class="diamond-shape">
+                        <div class="number" id="venueStat3">0</div>
+                        <div class="suffix">+</div>
+                    </div>
+                    <div class="label">Cities Worldwide</div>
+                </div>
+                <div class="diamond-item anim-fade-up delay-4">
+                    <div class="diamond-shape">
+                        <div class="number" id="venueStat4">0</div>
+                        <div class="suffix">+</div>
+                    </div>
+                    <div class="label">Events Hosted</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: VENUE SPLIT BANNER -->
+    <!-- ============================================================ -->
+    <section class="venue-alt-banner">
+        <div class="banner-image anim-fade-left">
+            <img src="ep8.webp" alt="Venue">
+            <div class="tag"><i class="fas fa-crown"></i> Premium Collection</div>
+        </div>
+        <div class="banner-content anim-fade-right">
+            <span class="badge">✦ Curated Spaces</span>
+            <h2>Every Venue <span class="highlight">Tells a Story</span></h2>
+            <p>We've handpicked the most stunning venues across the globe, ensuring every event has the perfect setting.</p>
+            <a href="404.html" class="btn-start"><i class="fas fa-arrow-right"></i> Explore Now</a>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: VIDEO VENUE TOUR -->
+    <!-- ============================================================ -->
+    <section class="venue-video-showreel">
+        <div class="container">
+            <div class="text-center anim-fade-up">
+                <span class="section-badge"><i class="fas fa-video"></i> Virtual Tour</span>
+                <h2 class="section-title">Walk Through <span class="highlight">Our Venues</span></h2>
+                <p class="section-subtitle">Experience the ambiance of our premier spaces from anywhere.</p>
+            </div>
+            <div class="venue-video-showreel-wrap anim-zoom">
+                <video id="venueVideo" poster="ep9.webp">
+                    <source src="epv1.mp4" type="video/mp4">
+                </video>
+                <div class="play-btn" id="venueVideoPlay"><i class="fas fa-play"></i></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: VENUE TESTIMONIALS - QUOTE CARDS -->
+    <!-- ============================================================ -->
+    <section class="venue-quote-cards">
+        <div class="container">
+            <h2 class="section-title anim-fade-up">What <span class="highlight">Clients</span> Say</h2>
+            <p class="section-subtitle anim-fade-up delay-1">Real experiences from real events hosted at our venues.</p>
+            <div class="quotes-grid">
+                <div class="quote-card anim-fade-left delay-1">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <blockquote>The ballroom was absolutely stunning! Our wedding reception was beyond perfect.</blockquote>
+                    <div class="author">
+                        <div class="avatar"><img src="ep10.webp" alt=""></div>
+                        <div><div class="name">Sarah Mitchell</div><div class="role">Wedding Client</div></div>
+                    </div>
+                </div>
+                <div class="quote-card anim-zoom delay-2">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <blockquote>The garden venue created the perfect atmosphere for our corporate gala.</blockquote>
+                    <div class="author">
+                        <div class="avatar"><img src="ep1.webp" alt=""></div>
+                        <div><div class="name">Robert Chen</div><div class="role">Corporate Client</div></div>
+                    </div>
+                </div>
+                <div class="quote-card anim-fade-right delay-3">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <blockquote>Beachfront venue with breathtaking views. Our guests were in awe!</blockquote>
+                    <div class="author">
+                        <div class="avatar"><img src="ep2.webp" alt=""></div>
+                        <div><div class="name">Emily & David</div><div class="role">Wedding Couple</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center" style="margin-top:40px;">
+                <a href="404.html" class="btn-secondary">Read More Reviews →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 8: VENUE AMENITIES - GRID (NO CLICK) -->
+    <!-- ============================================================ -->
+    <section class="venue-amenities-grid">
+        <div class="container">
+            <h2 class="section-title anim-fade-up">Venue <span class="highlight">Amenities</span></h2>
+            <p class="section-subtitle anim-fade-up delay-1">Everything you need for a flawless event.</p>
+            <div class="amenities-grid-4">
+                <div class="amenity-grid-item anim-fade-up delay-1">
+                    <div class="icon"><i class="fas fa-wifi"></i></div>
+                    <h4>High-Speed WiFi</h4>
+                    <p>Stay connected with premium internet</p>
+                </div>
+                <div class="amenity-grid-item anim-fade-up delay-2">
+                    <div class="icon"><i class="fas fa-parking"></i></div>
+                    <h4>Ample Parking</h4>
+                    <p>Complimentary valet and self-parking</p>
+                </div>
+                <div class="amenity-grid-item anim-fade-up delay-3">
+                    <div class="icon"><i class="fas fa-utensils"></i></div>
+                    <h4>Catering Services</h4>
+                    <p>In-house and external catering options</p>
+                </div>
+                <div class="amenity-grid-item anim-fade-up delay-4">
+                    <div class="icon"><i class="fas fa-wheelchair"></i></div>
+                    <h4>Accessibility</h4>
+                    <p>Fully accessible for all guests</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 9: VENUE GALLERY - PHOTO GRID (NO CLICK) -->
+    <!-- ============================================================ -->
+    <section class="venue-photo-grid">
+        <div class="container">
+            <h2 class="section-title anim-fade-up">Venue <span class="highlight">Gallery</span></h2>
+            <p class="section-subtitle anim-fade-up delay-1">A glimpse into our most stunning spaces.</p>
+            <div class="photo-grid-4">
+                <div class="item anim-zoom delay-1"><img src="ep3.webp" alt="Ballroom"><span class="label">✦ Ballroom</span></div>
+                <div class="item anim-fade-up delay-2"><img src="ep4.webp" alt="Garden"><span class="label">✦ Garden</span></div>
+                <div class="item anim-fade-up delay-3"><img src="ep5.webp" alt="Beach"><span class="label">✦ Beach</span></div>
+                <div class="item anim-fade-up delay-4"><img src="ep6.webp" alt="Terrace"><span class="label">✦ Terrace</span></div>
+                <div class="item anim-zoom delay-2"><img src="ep7.webp" alt="Lobby"><span class="label">✦ Lobby</span></div>
+            </div>
+            <div class="text-center" style="margin-top:40px;">
+                <a href="404.html" class="btn-secondary">View Full Gallery →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 10: VENUE LOCATIONS - ICON CARDS -->
+    <!-- ============================================================ -->
+    <section class="venue-icon-locations">
+        <div class="container">
+            <h2 class="section-title anim-fade-up">Venue <span class="highlight">Locations</span></h2>
+            <p class="section-subtitle anim-fade-up delay-1">Find premium venues in your city.</p>
+            <div class="icon-locations-grid">
+                <div class="icon-location-item anim-fade-left delay-1">
+                    <div class="icon"><i class="fas fa-city"></i></div>
+                    <h4>New York</h4>
+                    <p>Home to 50+ premium venues</p>
+                    <span class="count">50+ Venues</span>
+                </div>
+                <div class="icon-location-item anim-zoom delay-2">
+                    <div class="icon"><i class="fas fa-umbrella-beach"></i></div>
+                    <h4>Los Angeles</h4>
+                    <p>40+ stunning venues</p>
+                    <span class="count">40+ Venues</span>
+                </div>
+                <div class="icon-location-item anim-fade-right delay-3">
+                    <div class="icon"><i class="fas fa-globe-americas"></i></div>
+                    <h4>Miami</h4>
+                    <p>35+ beachfront venues</p>
+                    <span class="count">35+ Venues</span>
+                </div>
+            </div>
+            <div class="text-center" style="margin-top:40px;">
+                <a href="404.html" class="btn-secondary">View All Locations →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER PLACEHOLDER ===== -->
+    <div id="footer-placeholder"></div>
+
+    <script>
+        // ============================================================
+        // LOAD HEADER AND FOOTER
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('header.html')
+                .then(response => {
+                    if (!response.ok) throw new Error('Header not found');
+                    return response.text();
+                })
+                .then(data => {
+                    document.getElementById('header-placeholder').innerHTML = data;
+                    setTimeout(() => {
+                        const links = document.querySelectorAll('.nav-links a, .mobile-nav-link');
+                        links.forEach(link => {
+                            if (link.getAttribute('href') === 'venues.html' || 
+                                link.textContent.trim() === 'Venues') {
+                                link.classList.add('active');
+                            }
+                        });
+                        if (typeof initHeaderFunctions === 'function') {
+                            initHeaderFunctions();
+                        } else {
+                            setupHamburgerMenu();
+                        }
+                    }, 100);
+                })
+                .catch(error => {
+                    console.error('Error loading header:', error);
+                    document.getElementById('header-placeholder').innerHTML = 
+                        '<div style="background:#2d1a33; color:#c9a84c; padding:20px; text-align:center; border-bottom:3px solid #c9a84c;">Header failed to load</div>';
+                });
+
+            fetch('footer.html')
+                .then(response => {
+                    if (!response.ok) throw new Error('Footer not found');
+                    return response.text();
+                })
+                .then(data => {
+                    document.getElementById('footer-placeholder').innerHTML = data;
+                })
+                .catch(error => {
+                    console.error('Error loading footer:', error);
+                    document.getElementById('footer-placeholder').innerHTML = 
+                        '<div style="background:#2d1a33; color:#a0aec0; padding:20px; text-align:center; border-top:3px solid #c9a84c;">Footer failed to load</div>';
+                });
+        });
+
+        // ============================================================
+        // HAMBURGER MENU SETUP
+        // ============================================================
+        function setupHamburgerMenu() {
+            const hamburgerBtn = document.getElementById('hamburgerBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+
+            if (hamburgerBtn && mobileMenu) {
+                hamburgerBtn.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                    mobileMenu.classList.toggle('active');
+                    document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
+                });
+
+                mobileMenu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', function() {
+                        hamburgerBtn.classList.remove('active');
+                        mobileMenu.classList.remove('active');
+                        document.body.style.overflow = '';
+                    });
+                });
+            }
+
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    if (hamburgerBtn && mobileMenu) {
+                        hamburgerBtn.classList.remove('active');
+                        mobileMenu.classList.remove('active');
+                        document.body.style.overflow = '';
+                    }
+                }
+            });
+        }
+
+        // ============================================================
+        // VIDEO PLAYER
+        // ============================================================
+        const video = document.getElementById('venueVideo');
+        const playBtn = document.getElementById('venueVideoPlay');
+
+        if (playBtn && video) {
+            playBtn.addEventListener('click', function() {
+                if (video.paused) {
+                    video.play();
+                    this.innerHTML = '<i class="fas fa-pause"></i>';
+                } else {
+                    video.pause();
+                    this.innerHTML = '<i class="fas fa-play"></i>';
+                }
+            });
+
+            video.addEventListener('ended', function() {
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            });
+        }
+
+        // ============================================================
+        // SCROLL ANIMATIONS
+        // ============================================================
+        const animatedElements = document.querySelectorAll('.anim-fade-up, .anim-fade-left, .anim-fade-right, .anim-zoom, .anim-slide-up, .anim-flip, .anim-bounce, .anim-rotate, .anim-skew, .anim-blur');
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        animatedElements.forEach(el => {
+            scrollObserver.observe(el);
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight - 80) {
+                el.classList.add('visible');
+            }
+        });
+
+        // ============================================================
+        // COUNTING ANIMATION FOR STATS
+        // ============================================================
+        function animateNumber(element, start, end, duration, suffix) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const current = Math.floor(progress * (end - start) + start);
+                element.textContent = current.toLocaleString() + suffix;
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateNumber(document.getElementById('venueStat1'), 0, 150, 2000, '');
+                    animateNumber(document.getElementById('venueStat2'), 0, 49, 2000, '');
+                    animateNumber(document.getElementById('venueStat3'), 0, 25, 2000, '');
+                    animateNumber(document.getElementById('venueStat4'), 0, 1200, 2000, '');
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        const statsSection = document.querySelector('.venue-diamond-stats');
+        if (statsSection) statsObserver.observe(statsSection);
+
+        // ============================================================
+        // ALL BUTTONS GO TO 404
+        // ============================================================
+        document.querySelectorAll('a[href="404.html"]').forEach(a => {
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = '404.html';
+            });
+        });
+
+        console.log('✨ Venues page loaded successfully');
+    </script>
+</body>
+</html>
